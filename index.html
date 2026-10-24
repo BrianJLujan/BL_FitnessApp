@@ -442,6 +442,12 @@
   .mg-head{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--accent);text-transform:uppercase;margin:16px 4px 2px}
   .set-undo{width:100%;margin-top:14px;background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;text-align:center;padding:6px}
   .set-undo:hover{color:var(--accent)}
+  /* v165: Start + Undo live side by side — two real boxes, no grey stack */
+  .set-actions{display:flex;gap:8px;margin-top:8px;align-items:stretch}
+  .set-actions .set-go,.set-actions .endwork{margin-top:0;flex:2.2;min-width:0}
+  .set-undo-box{flex:1;min-width:0;padding:12px 6px;border-radius:12px;border:1.5px solid var(--hairline);background:var(--surface-2);color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .set-undo-box:active{transform:scale(.985)}
+  .set-undo-box:hover{color:var(--accent);border-color:var(--accent)}
   /* ---------- pixel lifter HUD animations ---------- */
   #hud-fig{width:30px;height:30px;position:relative;flex:none}
   #hud-fig svg{position:absolute;inset:0}
@@ -747,6 +753,11 @@ const state = {
   intensity: null,
   goalsKnown: false,
   lastSplit: null,
+  lastPreset: null,    /* v165: the workout you ACTUALLY did last — drives the rotation */
+  curPresetKey: null,
+  block: null,         /* v165: active training block {weeks, start, base:{...}} */
+  lastReport: null,    /* the most recent block report card */
+  tourDone: false,
   weighDays: [],
   signedIn: true,
   mealIdx: 0,
@@ -895,6 +906,17 @@ const ob = {};
 /* ---------- Brian's actual program — weekly schedule + rules ---------- */
 const SCHEDULE = {Monday:'pushA', Tuesday:'pullA', Wednesday:'legsA', Thursday:'pushB', Friday:'pullB', Saturday:'legsB', Sunday:'recoveryDay'};
 let TODAY_NAME = new Date().toLocaleString('en-US',{weekday:'long'});
+/* v165: the suggested workout follows YOUR rotation — whatever you trained last,
+   the next one in that split is up. The weekday map is only the day-one fallback. */
+const ROTATIONS = {ppl:['pushA','pullA','legsA','pushB','pullB','legsB'], bro:['broChest','broBack','broShoulders','broLegs'], fb:['fullA','fullB','fullC']};
+function nextSched(){
+  const last = state.lastPreset;
+  for(const order of Object.values(ROTATIONS)){
+    const ix = order.indexOf(last);
+    if(ix >= 0) return order[(ix+1) % order.length];
+  }
+  return SCHEDULE[TODAY_NAME];
+}
 let SCHED_KEY = SCHEDULE[TODAY_NAME];
 /* v33: simulated clock — dayOffset advances via the Demo controls card */
 const START_DATE = new Date(); START_DATE.setHours(0,0,0,0);
@@ -1040,7 +1062,7 @@ const EX_LIB = {
   'Rear Delts':['Rear Cable Flyes','Reverse Pec-Deck','Face Pulls'],
   'Front Delts':['DB Front Raises','Cable Front Raise'],
   'Triceps':['Cable Pushdowns','Overhead Cable Triceps Extensions','Skullcrushers','JM Press','Cross-Body Extension','Dips','Bench Dips'],
-  'Back — Vertical Pull':['Pull-ups','Weighted Pull-up','Lat Pulldown','Neutral-Grip Pulldown','Assisted Pull-up'],
+  'Back — Vertical Pull':['Pull-ups','Weighted Pull-up','Lat Pulldown','Machine Lat Pulldown','Neutral-Grip Pulldown','Assisted Pull-up'],
   'Back — Horizontal Pull':['T-Bar Rows','Seated Cable Rows','Chest-Supported Row','Barbell Row','Single-Arm DB Row','Meadows Row'],
   'Biceps':['Incline Dumbbell Curls','Standing Cable Curls','Preacher Curls','Preacher Hammer Curls','Bayesian Cable Curl','EZ-Bar Curl','Hammer Curls','Incline Cable Curls'],
   'Quads':['Barbell Squats','Hack Squat','Leg Press','Leg Extensions','Front Squat','Bulgarian Split Squat','Sissy Squat'],
@@ -1109,6 +1131,7 @@ Object.entries(EX_LIB).forEach(([mg,list])=>list.forEach(n=>{
 
 function applyPreset(key){
   const p = PRESETS[key];
+  state.curPresetKey = key;   /* v165: remembered so finishing it advances the rotation */
   state.sessionName = p.name;
   /* v77: loading a new workout resets the session clock & record flag — two-a-days work */
   if(!state.sess.run){ state.sessRecorded = false; state.sess = {run:false, paused:false, sec:0}; }
@@ -1167,7 +1190,7 @@ const FLOW = {
       opts:[['PPL','ppl'],['Full-Body','fb'],['Bro Split','bro'],['🛠️ Custom','custom']],
       info:[['ⓘ About PPL','ppl'],['ⓘ About Full-Body','full'],['ⓘ About Bro Split','bro'],['ⓘ About Custom','custom']]},
   ppl:{q:()=> state.splitChosen
-      ? `Pick today's workout — it's ${TODAY_NAME}, so <b>${PRESETS[SCHED_KEY].name}</b> is on your schedule:`
+      ? `Pick today's workout — <b>${PRESETS[SCHED_KEY].name}</b> is next in your rotation:`
       : `Pick today's workout — I'll build your weekly schedule around whatever rhythm you settle into:`,
       opts:[['Push A','pushA'],['Push B','pushB'],['Pull A','pullA'],['Pull B','pullB'],['Legs A','legsA'],['Legs B','legsB']],
       info:[['ⓘ Push A','w:pushA'],['ⓘ Push B','w:pushB'],['ⓘ Pull A','w:pullA'],['ⓘ Pull B','w:pullB'],['ⓘ Legs A','w:legsA'],['ⓘ Legs B','w:legsB']]},
@@ -1568,6 +1591,37 @@ function miniRoute(dist){
   </svg>`;
 }
 let cardioT = null;
+/* v165: spoken + on-screen distance callouts during cardio — every mile (or km in
+   metric). Voice piggybacks the browser's speech engine; the toast always shows. */
+function announce(msg){
+  toast('📢 ' + msg, 3800);
+  try{
+    if('speechSynthesis' in window){
+      const u = new SpeechSynthesisUtterance(msg.replace(/—/g, ','));
+      u.rate = 1.02; u.volume = 1;
+      speechSynthesis.cancel();
+      speechSynthesis.speak(u);
+    }
+  }catch(e){}
+}
+function cardioMilestone(c){
+  const km = c.gps ? c.dist : cardioKm(c);
+  if(!(km > 0)) return;
+  if(state.units === 'kg'){
+    const n = Math.floor(km);
+    if(n > (c.kmHit||0)){
+      c.kmHit = n;
+      announce(`${n} kilometer${n>1?'s':''} down — average pace ${fmtPace(c.sec/km)} per kilometer`);
+    }
+  } else {
+    const mi = km / 1.609344;
+    const n = Math.floor(mi);
+    if(n > (c.miHit||0)){
+      c.miHit = n;
+      announce(`${n} mile${n>1?'s':''} down — average pace ${fmtPace(c.sec/mi)} per mile`);
+    }
+  }
+}
 
 /* v117: race-goal training — sessions build from the user's OWN logged history */
 const RACE_INFO = {fivek:{km:5, label:'5K'}, tenk:{km:10, label:'10K'}, half:{km:21.1, label:'Half Marathon'}, mara:{km:42.2, label:'Marathon'}};
@@ -1580,7 +1634,8 @@ function runPlan(type){
   const hist = ds && ds.vals.length ? ds.vals.length : 0;
   if(!hist){
     const dur = g.km <= 10 ? 20 : 30;
-    return {dur, speed: type==='tread' ? 5.0 : undefined, note:`Training for the ${g.label}${tgtStr} — first session: an easy ${dur}-min base builder`};
+    const rev = tgt ? ` · reverse target: ${fmtRaceT(tgt)} means ${fmtPace(tgt/g.km)}/km on race day — every session builds toward that pace` : '';
+    return {dur, speed: type==='tread' ? 5.0 : undefined, note:`Training for the ${g.label}${tgtStr} — first session: an easy ${dur}-min base builder${rev}`};
   }
   const lastDur = ds.vals[ds.vals.length-1];
   const lastKm = (ds.dist && ds.dist[ds.dist.length-1]) || 0;
@@ -1595,8 +1650,18 @@ function runPlan(type){
   const distStr = lastKm ? (state.units==='kg' ? lastKm.toFixed(1)+' km' : (lastKm*0.621371).toFixed(1)+' mi') : '';
   let projStr = '';
   if(tgt){
+    /* v165: REVERSE the target — start from the finish-line clock and work back
+       to what today's pace has to be so the projection keeps closing */
+    const goalPace = tgt / g.km;
     const proj = raceProjection();
-    if(proj) projStr = proj <= tgt ? ` · projected ${fmtRaceT(proj)} — under target, hold it` : ` · projected ${fmtRaceT(proj)}, ${fmtRaceT(proj - tgt)} to shave`;
+    if(proj){
+      projStr = proj <= tgt ? ` · projected ${fmtRaceT(proj)} — under target, hold it` : ` · projected ${fmtRaceT(proj)}, ${fmtRaceT(proj - tgt)} to shave`;
+      const curPace = proj / g.km;
+      const reqPace = Math.max(goalPace, (curPace + goalPace) / 2);
+      if(proj > tgt) projStr += `. Reverse target: race pace is ${fmtPace(goalPace)}/km — hold ~${fmtPace(reqPace)}/km today and the gap keeps closing`;
+    } else {
+      projStr = ` · reverse target: ${fmtRaceT(tgt)} means ${fmtPace(goalPace)}/km on race day — early sessions build toward that pace`;
+    }
   }
   return {dur, speed, note:`Training for the ${g.label}${tgtStr} — session ${hist+1}: ${dur} min (+10% vs last)${distStr?`, last distance ${distStr}`:''}${projStr}`};
 }
@@ -1748,6 +1813,7 @@ function cardioLive(type, name, cfg, vals){
           if(sEl) sEl.innerHTML += `<span>Km ${c.splits.length} — ${fmtPace(c.splits[c.splits.length-1])}</span>`;
         }
       }
+      cardioMilestone(c);   /* v165: "1 mile… 2 miles…" callouts as the distance racks up */
       if(c.mode==='down' && c.sec >= c.dur*60){ toast('⏱ Time — session complete'); endCardio(); return; }
       /* v133: distance-goal sessions with GPS end themselves at the target */
       if(c.mode==='dist' && c.gps && c.vals.dist > 0 && c.dist >= c.vals.dist*1.609344){ toast('🏁 Distance reached — goal complete'); endCardio(); return; }
@@ -3820,7 +3886,7 @@ function retuneMacros(){
 
 function briefingText(){
   const r = state.recovery, m = state.macros;
-  const sched = state.splitChosen ? ` It's ${TODAY_NAME}, which puts <b>${PRESETS[SCHED_KEY].name}</b> on your schedule.` : ` No split is locked in yet — pick whatever feels right below.`;
+  const sched = state.splitChosen ? ` <b>${PRESETS[SCHED_KEY].name}</b> is next in your rotation.` : ` No split is locked in yet — pick whatever feels right below.`;
   const vitals = state.hasWearable
     ? `You slept <b>${r.sleep}</b> and your HRV is up 6% — recovery looks strong at <b>${r.score}%</b>.`
     : `Sleep, recovery and HRV read <b>N/A</b> — connect a wearable (Whoop, Apple Watch, Garmin, Oura) and I'll start adapting training to your recovery.`;
@@ -3941,8 +4007,8 @@ function coachReply(text){
     if(/ppl|push.?pull/.test(t)){
       pendingIntent = 'confirm'; pendingPreset = SCHED_KEY;
       return { text: Object.keys(state.history).length
-        ? `PPL it is. Today is ${TODAY_NAME}, which puts <b>${PRESETS[SCHED_KEY].name}</b> on the rotation — targets come straight from your own logged numbers. Continue?`
-        : `PPL it is. Today is ${TODAY_NAME}, which puts <b>${PRESETS[SCHED_KEY].name}</b> first on the rotation — your opening session sets every baseline. Load it?` };
+        ? `PPL it is. <b>${PRESETS[SCHED_KEY].name}</b> is next in your rotation — targets come straight from your own logged numbers. Continue?`
+        : `PPL it is. <b>${PRESETS[SCHED_KEY].name}</b> opens the rotation — your first session sets every baseline. Load it?` };
     }
     if(/bro|chest/.test(t)){
       pendingIntent = 'confirm'; pendingPreset = 'chest';
@@ -4561,9 +4627,48 @@ function showGoalsChoice(){
     renderFuel(); renderYou(); updateHud();
     setTimeout(()=>{
       addMsg(`<b>${g}</b> it is. Your estimated maintenance is <b>~${maint.toLocaleString()} kcal/day</b> (from your ${facStr}), so:\n\n🍽 <b>~${state.macros.cal.t.toLocaleString()} kcal/day</b> ${g==='Muscle gain'?'(a lean ~300 kcal surplus)':g==='Fat loss'?'(a sustainable ~500 kcal deficit — about 1 lb/week)':g==='Recomposition'?'(maintenance calories — recomp is won with training quality and high protein)':'(maintenance)'}\n🍗 <b>${state.macros.protein.t}g protein/day</b> — ~1g per lb\n🏋️ <b>Training frequency</b> — I'll set that with you the moment you pick your split; calories re-tune when you do.\n\nEvery number adjusts as your weight and training change.`, 'bot');
-      setTimeout(()=>showFlow('root'), 1300);
+      setTimeout(()=>{ showFlow('root'); if(!state.tourDone) setTimeout(()=>startTour(0), 900); }, 1300);
     }, 400);
   });
+}
+
+/* ============ v165: 60-second guided tour — how the app works ============ */
+const TOUR = [
+  {tab:'coach',    ic:'💬', t:'Coach',    d:'Everything starts in this chat. Tap the buttons (or just type) to pick workouts, log food, set race goals, or ask NAVI anything.'},
+  {tab:'train',    ic:'🏋️', t:'Train',    d:'Your live session lives here — start sets, adjust weights, end the workout. The calendar up top is your history: tap any past day to review it or log a missed workout.'},
+  {tab:'fuel',     ic:'🍗', t:'Fuel',     d:'Calories, protein and water. Log meals in the Coach chat and watch these targets fill in real time.'},
+  {tab:'progress', ic:'📈', t:'Progress', d:'Strength charts, PRs, medals, race projections. Every number in here comes from workouts you actually logged — you vs. you.'},
+  {tab:'you',      ic:'🧍', t:'You',      d:'Your profile, coach personality and looks, training blocks, and data controls. You can replay this tour from here any time.'},
+];
+function startTour(step){
+  const old = $('#tour-pop'); if(old) old.remove();
+  if(step >= TOUR.length){
+    state.tourDone = true; saveState();
+    switchTab('coach');
+    toast('🎓 Tour done — your coach is waiting');
+    return;
+  }
+  const s = TOUR[step];
+  switchTab(s.tab);
+  const ov = document.createElement('div');
+  ov.id = 'tour-pop';
+  ov.style.cssText = 'position:absolute;left:0;right:0;bottom:76px;z-index:76;display:flex;justify-content:center;padding:0 18px;pointer-events:none';
+  ov.innerHTML = `
+    <div class="card" style="width:100%;background:var(--surface-2);border:1.5px solid var(--accent);margin:0;box-shadow:0 12px 34px rgba(0,0,0,.45);pointer-events:auto">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <span style="font-size:24px">${s.ic}</span>
+        <b style="font-size:15px">${s.t}</b>
+        <span style="margin-left:auto;font-size:11px;color:var(--muted)">${step+1} / ${TOUR.length}</span>
+      </div>
+      <p style="font-size:13px;line-height:1.55;color:var(--ink);margin-bottom:10px">${s.d}</p>
+      <div style="display:flex;gap:8px">
+        <button class="ob-submit" id="tour-skip" style="flex:1;background:var(--surface-3)">Skip tour</button>
+        <button class="ob-submit" id="tour-next" style="flex:2">${step === TOUR.length-1 ? "Let's go 💪" : 'Next →'}</button>
+      </div>
+    </div>`;
+  $('#phone').appendChild(ov);
+  ov.querySelector('#tour-skip').onclick = ()=>{ ov.remove(); state.tourDone = true; saveState(); switchTab('coach'); };
+  ov.querySelector('#tour-next').onclick = ()=>{ ov.remove(); startTour(step+1); };
 }
 
 /* ============================================================
@@ -4578,7 +4683,16 @@ function switchTab(tab){
   $('#header-sub').textContent = {coach:'Your AI performance coach', train:state.planReady?state.sessionName+' · built from your chat':'Waiting on your coach chat', fuel:'Nutrition, handled in chat', progress:'You vs. you, over time', you:'Profile & memory'}[tab];
   renderSprite();
 }
-$$('nav button').forEach(b=> b.onclick = ()=>switchTab(b.dataset.tab));
+$$('nav button').forEach(b=> b.onclick = ()=>{
+  /* v165: tapping the tab you're already on scrolls that screen back to the top */
+  if(state.tab === b.dataset.tab){
+    const s = $('#screen-'+state.tab);
+    if(s) s.scrollTo({top:0, behavior:'smooth'});
+    if(state.tab==='coach'){ const c = $('#chat'); if(c) c.scrollTo({top:0, behavior:'smooth'}); }
+    return;
+  }
+  switchTab(b.dataset.tab);
+});
 
 /* ============================================================
    Toast + rest timer
@@ -4748,6 +4862,11 @@ function recordSession(){
   if(state.sessRecorded) return;
   state.sessRecorded = true;
   const dk = dayKey(simDate());
+  /* v165: a FINISHED rotation workout advances the rotation pointer */
+  if(state.curPresetKey && Object.values(ROTATIONS).some(o=>o.includes(state.curPresetKey))){
+    state.lastPreset = state.curPresetKey;
+    SCHED_KEY = nextSched();
+  }
   /* v80: comeback detection — gap since the most recent trained day */
   if(state.trainedDays.length){
     const last = state.trainedDays[state.trainedDays.length-1].split('-').map(Number);
@@ -4765,6 +4884,7 @@ function recordSession(){
   state.burnLog = state.burnLog || [];
   state.burnLog.push(state.exercises.flatMap(e=>e.done.filter(Boolean)).reduce((a,d)=>a+(d.cal||0),0));
   const label = simDate().toLocaleString('en-US',{month:'short', day:'numeric'});
+  clearDraft(label);   /* v165: the polished record replaces the in-progress draft */
   /* browsable from the Train calendar from now on — appends, never overwrites */
   pushHistory(label, {
     name: `${state.sessionName} · ${simDate().toLocaleString('en-US',{weekday:'short'})}`,
@@ -5072,11 +5192,12 @@ function reactToSet(e, w, r){
   checkProgression(e);
 }
 
-function undoLastSetFor(i, s){
-  /* v163: undo a SPECIFIC set — the slot stays open and can be redone any time */
+function undoLastSetFor(i){
+  /* v165: undo is strictly LIFO — only the most recent set reopens, so the
+     done list stays contiguous and nothing ever locks */
   const e = state.exercises[i];
   if(!e || !e.done.some(Boolean)) return;
-  let idx = (typeof s === 'number' && e.done[s]) ? s : e.done.length - 1;
+  let idx = -1; e.done.forEach((d,k)=>{ if(d) idx = k; });
   const d = e.done[idx];
   if(!d) return;
   e.done[idx] = null;
@@ -5088,6 +5209,109 @@ function undoLastSetFor(i, s){
   renderTrain(); renderFuel();
   saveState();
   toast(`↩ Undone — set ${idx+1} reopened on ${e.n}`);
+}
+
+/* v165: a living draft of today's session — written after EVERY finished exercise,
+   so a closed app or dead battery can never lose the day. recordSession replaces it. */
+function recordPartial(){
+  if(state.sessRecorded) return;
+  const dk = dayKey(simDate());
+  if(!state.trainedDays.includes(dk)) state.trainedDays.push(dk);
+  const label = simDate().toLocaleString('en-US',{month:'short', day:'numeric'});
+  const draft = {
+    name: `${state.sessionName} · ${simDate().toLocaleString('en-US',{weekday:'short'})}`,
+    time: 'in progress', draft: true,
+    ex: state.exercises.filter(e=>e.done.filter(Boolean).length || e.completed).map(e=>({
+      n: e.n,
+      sets: e.seg ? ['✓ complete'] : e.done.filter(Boolean).map(d=>`${(typeof d.w==='number' && d.w) ? d.w : 'BW'} × ${d.r}`),
+    })),
+  };
+  const cur = state.history[label];
+  if(cur && cur.multi){
+    const L = cur.sessions[cur.sessions.length-1];
+    if(L && L.draft) cur.sessions[cur.sessions.length-1] = draft; else cur.sessions.push(draft);
+  }
+  else if(cur && cur.draft) state.history[label] = draft;
+  else if(cur) state.history[label] = {multi:true, sessions:[cur, draft]};
+  else state.history[label] = draft;
+  saveState();
+}
+/* the finished-session record replaces any draft of the same day */
+function clearDraft(label){
+  const cur = state.history[label];
+  if(!cur) return;
+  if(cur.multi){
+    cur.sessions = cur.sessions.filter(s=>!s.draft);
+    if(cur.sessions.length === 1) state.history[label] = cur.sessions[0];
+    else if(!cur.sessions.length) delete state.history[label];
+  }
+  else if(cur.draft) delete state.history[label];
+}
+
+/* ============ v165: training blocks — commit to a timeline, get graded ============ */
+function startBlock(weeks){
+  state.block = {
+    weeks,
+    start: simDate().toISOString(),
+    base: {
+      trained: state.trainedDays.length,
+      volume: state.lifeVolume || 0,
+      km: state.lifeKm || 0,
+      weight: state.weightNow,
+      goal: state.goal,
+      perWeek: state.workoutsGoal || 4,
+    },
+  };
+  state.memory.unshift({ic:'📋', t:`Training block started: ${weeks} weeks toward ${state.goal}`});
+  saveState(); renderYou();
+  toast(`📋 ${weeks}-week block is ON — report card lands when the clock runs out`);
+}
+function blockDaysLeft(){
+  if(!state.block) return 0;
+  const end = new Date(state.block.start); end.setDate(end.getDate() + state.block.weeks*7);
+  return Math.ceil((end - simDate()) / 864e5);
+}
+const blockGrade = pct => pct >= 0.9 ? 'A' : pct >= 0.75 ? 'B' : pct >= 0.6 ? 'C' : pct >= 0.4 ? 'D' : 'F';
+function maybeBlockReport(){
+  if(!state.block || blockDaysLeft() > 0) return;
+  const b = state.block, base = b.base;
+  const sessions = state.trainedDays.length - base.trained;
+  const planned = b.weeks * (base.perWeek || 4);
+  const pct = Math.min(1, sessions / Math.max(1, planned));
+  const grade = blockGrade(pct);
+  const vol = Math.max(0, Math.round((state.lifeVolume||0) - base.volume));
+  const km = Math.max(0, +(((state.lifeKm||0) - base.km)).toFixed(1));
+  const dW = (typeof state.weightNow==='number' && typeof base.weight==='number') ? +(state.weightNow - base.weight).toFixed(1) : null;
+  const wantDown = base.goal === 'Fat loss';
+  const wLine = dW === null ? '' :
+    `<div class="sum-row"><span>Weight change</span><span class="${(wantDown ? dW<=0 : dW>=0) ? 'up' : 'na'}">${dW>0?'+':''}${bw(Math.abs(dW)).replace(/^/, dW<0?'−':'')}</span></div>`;
+  state.lastReport = {weeks:b.weeks, goal:base.goal, sessions, planned, grade, vol, km, dW, when: simDate().toISOString()};
+  state.block = null;
+  state.memory.unshift({ic:'🎓', t:`Block report: ${grade} — ${sessions}/${planned} sessions over ${b.weeks} weeks`});
+  saveState();
+  const old = $('#block-pop'); if(old) old.remove();
+  const ov = document.createElement('div');
+  ov.id = 'block-pop';
+  ov.style.cssText = 'position:absolute;inset:0;z-index:74;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px';
+  ov.innerHTML = `
+    <div class="card" style="width:100%;background:var(--surface-2);border:1px solid var(--hairline);margin:0">
+      <div style="text-align:center;font-size:40px">${grade==='A'?'🏆':grade==='B'?'🥈':grade==='C'?'📈':'🧾'}</div>
+      <h5 style="text-align:center;font-size:17px;font-weight:800;margin:6px 0 2px">Block Report Card</h5>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:12px">${b.weeks} weeks · ${esc(base.goal)}</p>
+      <div style="text-align:center;font-size:52px;font-weight:900;color:${grade==='A'||grade==='B'?'var(--good)':grade==='C'?'#e8c14b':'var(--critical)'};margin-bottom:10px">${grade}</div>
+      <div class="sum-row"><span>Sessions trained</span><span>${sessions} of ${planned} planned (${Math.round(pct*100)}%)</span></div>
+      <div class="sum-row"><span>Volume lifted</span><span>${vol.toLocaleString()} lb</span></div>
+      <div class="sum-row"><span>Cardio distance</span><span>${state.units==='kg' ? km+' km' : (km*0.621371).toFixed(1)+' mi'}</span></div>
+      ${wLine}
+      <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px">${
+        grade==='A' ? 'Elite consistency — this is how transformations actually happen. Set the next block and keep rolling.' :
+        grade==='B' ? 'Strong block. A session or two more per week and the A is yours.' :
+        grade==='C' ? 'The base is there — consistency is the one lever that moves everything else.' :
+        'The block got away from you — it happens. Shorter block, fewer planned days, build the streak first.'}</p>
+      <button class="ob-submit" id="bp-close" style="width:100%;margin-top:10px">Got it — next block</button>
+    </div>`;
+  $('#phone').appendChild(ov);
+  ov.querySelector('#bp-close').onclick = ()=>{ ov.remove(); renderYou(); };
 }
 
 /* your rule: +weight only when EVERY set reaches the top of the range */
@@ -5112,13 +5336,44 @@ function growthNudge(e){
   if(isNaN(lastW) || typeof e.target.w !== 'number' || e.grNudged) return false;
   if(e.target.w > lastW) return false;
   e.grNudged = true;
-  toast(`📈 Last time: ${load(lastW)} on ${e.n} — matching or beating it is what drives growth. Your call!`, 3600);
+  showGrowthPopup(e, lastW);
   return true;
+}
+/* v165: the heads-up is a CENTERED popup now — the old top toast was unreadable.
+   One tap bumps the weight past last session and trims 2 reps for clean form. */
+function showGrowthPopup(e, lastW){
+  const old = $('#growth-pop'); if(old) old.remove();
+  const bump = +(Math.round((lastW + wInc(e))/wInc(e))*wInc(e)).toFixed(1);
+  const curReps = repTop(e);
+  const newReps = Math.max(4, curReps - 2);
+  const ov = document.createElement('div');
+  ov.id = 'growth-pop';
+  ov.style.cssText = 'position:absolute;inset:0;z-index:72;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:26px';
+  ov.innerHTML = `
+    <div class="card" style="width:100%;background:var(--surface-2);border:1px solid var(--hairline);margin:0;text-align:center">
+      <div style="font-size:30px;margin-bottom:4px">📈</div>
+      <h5 style="font-size:15px;font-weight:800;margin-bottom:6px">Last session: ${load(lastW)} on ${esc(e.n)}</h5>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px">You're at ${load(e.target.w)} — matching or beating last time is what drives growth. Want to load ${load(bump)} and trim to ${newReps} reps? Fewer clean reps at a heavier weight is a classic hypertrophy trade.</p>
+      <button class="ob-submit" id="gp-bump" style="width:100%;margin-bottom:8px">⬆ Go ${load(bump)} × ${newReps} reps</button>
+      <button class="ob-submit" id="gp-keep" style="width:100%;background:var(--surface-3)">Keep my numbers — it's my call</button>
+    </div>`;
+  $('#phone').appendChild(ov);
+  const close = ()=> ov.remove();
+  ov.onclick = ev => { if(ev.target === ov) close(); };
+  ov.querySelector('#gp-keep').onclick = close;
+  ov.querySelector('#gp-bump').onclick = ()=>{
+    e.target.w = bump;
+    e.target.r = newReps;
+    close();
+    renderTrain();
+    toast(`✓ ${esc(e.n)}: ${load(bump)} × ${newReps} — go earn it`);
+  };
 }
 const snapW = (lb, e) => { const inc = wInc(e); return state.units==='kg' ? +(Math.round(lb*LB2KG/inc)*inc/LB2KG).toFixed(1) : +(Math.round(lb/inc)*inc).toFixed(1); };
 
-let bfKey = null, bfOpen = false, bfType = 'lift', bfExs = [], bfRate = 0;
+let bfKey = null, bfOpen = false, bfType = 'lift', bfExs = [], bfRate = 0, bfPreset = '';
 function renderTrain(){
+  maybeBlockReport();   /* v165: an expired training block grades itself on sight */
   const el = $('#screen-train');
   const dateBar = `
     <div class="date-row">
@@ -5136,6 +5391,13 @@ function renderTrain(){
         <button class="${bfType==='cardio'?'sel':''}" data-bftype="cardio">🏃 Cardio</button>
       </div>
       ${bfType==='lift' ? `
+      <label class="ep-lab">Which day was it?</label>
+      <select id="bf-day" class="str-select" style="width:100%;max-width:none;margin-bottom:8px">
+        <option value="" ${bfPreset?'':'selected'}>Custom — I'll list it myself</option>
+        <optgroup label="PPL">${ROTATIONS.ppl.map(k=>`<option value="${k}" ${bfPreset===k?'selected':''}>${PRESETS[k].name}</option>`).join('')}</optgroup>
+        <optgroup label="Bro Split">${ROTATIONS.bro.map(k=>`<option value="${k}" ${bfPreset===k?'selected':''}>${PRESETS[k].name}</option>`).join('')}</optgroup>
+        <optgroup label="Full Body">${ROTATIONS.fb.map(k=>`<option value="${k}" ${bfPreset===k?'selected':''}>${PRESETS[k].name}</option>`).join('')}</optgroup>
+      </select>
       <label class="ep-lab">Workout name</label>
       <input id="bf-name" class="lb-search" style="margin-bottom:8px" list="bf-presets" placeholder="e.g. Push Day, Full Body">
       <datalist id="bf-presets">${Object.values(PRESETS).filter(p=>p.name&&p.ex).map(p=>`<option value="${p.name}">`).join('')}</datalist>
@@ -5173,7 +5435,23 @@ function renderTrain(){
     </div>`;
   const wireBf = () => {
     const open = el.querySelector('#bf-open');
-    if(open) open.onclick = ()=>{ bfOpen = true; bfExs = []; bfRate = 0; renderTrain(); };
+    if(open) open.onclick = ()=>{ bfOpen = true; bfExs = []; bfRate = 0; bfPreset = ''; renderTrain(); };
+    /* v165: picking the day prefills every lift from that program — your PRs seed the weights */
+    const bfDay = el.querySelector('#bf-day');
+    if(bfDay) bfDay.onchange = ()=>{
+      bfPreset = bfDay.value;
+      if(!bfPreset){ bfExs = []; renderTrain(); return; }
+      const p = PRESETS[bfPreset];
+      bfExs = (p.ex||[]).filter(e=>!e.seg && !e.cardioSeg).map(e=>{
+        const m = state.medals.find(x=>x.n===e.n);
+        const pr = m && m.pr !== '—' ? parseFloat(m.pr) : NaN;
+        const w = !isNaN(pr) ? pr : (typeof e.target.w==='number' ? e.target.w : '');
+        return {n: e.n, w: w===0 ? '' : String(w), s: String(e.sets), r: String(repTop(e))};
+      });
+      const nm = el.querySelector('#bf-name'); if(nm) nm.value = p.name;
+      renderTrain();
+      const nm2 = el.querySelector('#bf-name'); if(nm2) nm2.value = p.name;
+    };
     const addex = el.querySelector('#bf-addex');
     if(addex) addex.onclick = ()=>{ bfExs.push({n:'', w:'', s:'3', r:'8'}); renderTrain(); };
     el.querySelectorAll('[data-bfex]').forEach(inp=> inp.onchange = ()=>{
@@ -5397,30 +5675,40 @@ function renderTrain(){
           <span class="ctl"><span>Reps</span><button class="adj-btn" data-repsdn="${i}">−</button><input class="lb-f" data-repsval="${i}" inputmode="numeric" value="${repTop(e)}"><button class="adj-btn" data-repsup="${i}">＋</button><span></span></span>
           <span class="ctl"><span>Rest</span><button class="adj-btn" data-restdn="${i}">−</button><input class="lb-f" data-restval="${i}" inputmode="numeric" value="${e.restSec || (e.comp?120:75)}"><button class="adj-btn" data-restup="${i}">＋</button><span style="font-size:11px;color:var(--muted)">s</span></span>
         </div>`:''}
-        ${Array.from({length:e.sets},(_,s)=>{
-          const d = e.done[s];
-          if(d){
-            /* v164: no undo while a set is LIVE — finish (or undo) the current set first */
-            const undo = (!complete && !state.activeSet) ? `<button class="set-undo" data-undoset="${i}:${s}">↩ Undo set ${s+1}</button>` : '';
+        ${(()=>{
+          /* v165: one layout rule — done lines are plain, and the action row is
+             ALWAYS horizontal: [▶ Start next set][↩ Undo last set] side by side */
+          const lastDone = (()=>{ let L = -1; e.done.forEach((d,k)=>{ if(d) L = k; }); return L; })();
+          const undoBox = (!complete && !state.activeSet && lastDone >= 0)
+            ? `<button class="set-undo-box" data-undoset="${i}:${lastDone}">↩ Undo set ${lastDone+1}</button>` : '';
+          let usedUndo = false;
+          const rows = Array.from({length:e.sets},(_,s)=>{
+            const d = e.done[s];
+            if(d) return e.seg
+              ? `<div class="set-line done">✓ Complete${d.hr?`<span class="hr">♥ ${d.hr}</span>`:''}</div>`
+              : `<div class="set-line done" data-adj="${i}:${s}" title="Tap to adjust">✓ Set ${s+1} — ${load(d.w)} × ${d.r} ✎${d.hr?`<span class="hr">♥ ${d.hr} max</span>`:''}</div>`;
+            if(state.activeSet && state.activeSet.i===i && state.activeSet.s===s)
+              return `<div class="set-actions"><button class="set-go end" data-endset="${i}:${s}">■ End set${e.seg?'':' '+(s+1)} — recording ♥</button><button class="set-undo-box" data-undostart="${i}">↩ Cancel set</button></div>`;
+            /* the next startable set is the FIRST open slot */
+            const nextIdx = Array.from({length: e.sets}, (_, k) => k).find(k => !e.done[k]);
+            const isNext = isActive && s===nextIdx && !state.activeSet;
+            if(isNext){
+              if(e.cardioSeg) return state.exercises.some(x=>!x.cardioSeg && !x.completed)
+                ? `<div class="set-line">🔒 Unlocks after your last lift — finish the session first</div>`
+                : `<button class="set-go" data-startset="${i}:${s}">▶ Start cardio session</button><button class="set-undo" data-skipseg="${i}">Skip cardio — wrap up the session</button>`;
+              usedUndo = true;
+              return `<div class="set-actions"><button class="set-go" data-startset="${i}:${s}">▶ Start set${e.seg?'':' '+(s+1)}${e.seg?'':` — ${load(e.target.w)} × ${e.target.r}`}</button>${undoBox}</div>`;
+            }
             return e.seg
-              ? `<div class="set-line done">✓ Complete${d.hr?`<span class="hr">♥ ${d.hr}</span>`:''}</div>${undo}`
-              : `<div class="set-line done" data-adj="${i}:${s}" title="Tap to adjust">✓ Set ${s+1} — ${load(d.w)} × ${d.r} ✎${d.hr?`<span class="hr">♥ ${d.hr} max</span>`:''}</div>${undo}`;
-          }
-          if(state.activeSet && state.activeSet.i===i && state.activeSet.s===s)
-            return `<button class="set-go end" data-endset="${i}:${s}">■ End set${e.seg?'':' '+(s+1)} — recording ♥</button><button class="set-undo" data-undostart="${i}">↩ Undo — I didn't mean to start this set</button>`;
-          /* v163: the next startable set is the FIRST open slot — undone middles come back */
-          const nextIdx = Array.from({length: e.sets}, (_, k) => k).find(k => !e.done[k]);
-          const isNext = isActive && s===nextIdx && !state.activeSet;
-          if(isNext) return e.cardioSeg
-            ? (state.exercises.some(x=>!x.cardioSeg && !x.completed)
-              ? `<div class="set-line">🔒 Unlocks after your last lift — finish the session first</div>`
-              : `<button class="set-go" data-startset="${i}:${s}">▶ Start cardio session</button><button class="set-undo" data-skipseg="${i}">Skip cardio — wrap up the session</button>`)
-            : `<button class="set-go" data-startset="${i}:${s}">▶ Start set${e.seg?'':' '+(s+1)}${e.seg?'':` — ${load(e.target.w)} × ${e.target.r}`}</button>`;
-          return e.seg
-            ? `<div class="set-line">Queued</div>`
-            : `<div class="set-line">Set ${s+1} — ${load(e.target.w)} × ${e.target.r}</div>`;
-        }).join('')}
-        ${isActive && allDone && !complete ? `<button class="endwork" data-endwork="${i}">🏁 End workout — next one up</button>`:''}
+              ? `<div class="set-line">Queued</div>`
+              : `<div class="set-line">Set ${s+1} — ${load(e.target.w)} × ${e.target.r}</div>`;
+          }).join('');
+          /* every set done → undo rides beside the End-workout button */
+          const tail = isActive && allDone && !complete
+            ? `<div class="set-actions"><button class="endwork" data-endwork="${i}">🏁 End workout — next one up</button>${usedUndo?'':undoBox}</div>`
+            : (!usedUndo && undoBox && !complete ? `<div class="set-actions">${undoBox}</div>` : '');
+          return rows + tail;
+        })()}
         ${state.swapSel===i && e.cardioSeg ? `
         <div class="swap-row">
           <select id="swap-pick">${CARDIO_SWAPS.filter(n=>!e.n.toLowerCase().includes(n.split(' ')[1]?n.split(' ')[1].toLowerCase():n.toLowerCase())).map(n=>`<option>${n}</option>`).join('')}</select>
@@ -5566,8 +5854,7 @@ function renderTrain(){
     toast('↩ Set cancelled — nothing recorded');
   });
   el.querySelectorAll('[data-undoset]').forEach(b=> b.onclick = ()=>{
-    const [ui, us] = b.dataset.undoset.split(':').map(Number);
-    undoLastSetFor(ui, isNaN(us) ? undefined : us);
+    undoLastSetFor(+b.dataset.undoset.split(':')[0]);
   });
   el.querySelectorAll('[data-skipseg]').forEach(b=> b.onclick = ()=>{
     const e = state.exercises[+b.dataset.skipseg];
@@ -5638,6 +5925,7 @@ function renderTrain(){
     state.exercises[i].completed = true;
     state.adj = null; state.swapSel = null;
     hideRestOverlay();
+    recordPartial();   /* v165: the day is on the calendar from the FIRST finished lift */
     renderTrain();
     const next = state.exercises.find(ex=>!ex.completed);
     if(next) toast(`✓ ${state.exercises[i].n} done — up next: ${next.n}`);
@@ -6414,6 +6702,7 @@ const CUST_SCENES = ['run','lift','jumprope','wave'];
 function custRows(){
   const th = sprTheme(), f = state.spr.sex==='f';
   const fin = rows => {
+    rows.push(['weights','Weights']);   /* v165: the iron is yours to color too */
     if(f) rows.push(['lip','Lips']);
     if(f && state.spr.hairStyle==='braids' && th!=='general' && th!=='punk') rows.push(['pigC','Braid ties']);
     return rows;
@@ -6421,7 +6710,7 @@ function custRows(){
   if(th==='scientist') return fin([['skin','Skin tone'],['hair','Hair'],['beam','Visor lens'],['dot','Visor beam'],['coat','Lab coat'],['labShirt','Shirt'],['tie','Tie'],['pants','Bottom']]);
   if(th==='general')   return fin([['skin','Skin tone'],['hair','Hair'],['lens','Lens'],['uniform','Top'],['beret','Beret'],['strap','Belt'],['pants','Bottom']]);
   if(th==='punk'){
-    const r = [['skin','Skin tone'],['hair','Hair'],['eyes','Eyes'],['vest','Vest'],['shirt','Shirt'],['flannel','Flannel'],['pants','Jorts']];
+    const r = [['skin','Skin tone'],['hair','Hair'],['eyes','Eyes'],['vest','Vest'],['shirt','Shirt'],['flannel','Flannel'],['pants','Jorts'],['weights','Weights']];
     if(f){ r.push(['lip','Lips']); r.push(['studs','Earrings']); }
     return r;
   }
@@ -6459,6 +6748,7 @@ function renderYou(){
     </div>
     <div class="cust-h">UI Appearance &amp; Unit settings</div>
     <div class="card">
+    <button class="see-all" id="tour-replay" style="margin:0 0 10px">🎓 Replay the app tour</button>
     <div style="font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Theme</div>
     <div class="seg" style="margin:0">
       <button class="${state.theme!=='light'?'sel':''}" data-theme="dark">🌙 Dark mode</button>
@@ -6479,6 +6769,16 @@ function renderYou(){
       </div>
       <button class="p-arrow" id="g-right" aria-label="Scroll right">›</button>
     </div></div>
+    <div class="cust-h">Training Block</div>
+    <div class="card">
+      ${state.block ? `
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">📋 ${state.block.weeks}-week block — ${blockDaysLeft()} day${blockDaysLeft()===1?'':'s'} left</div>
+      <div style="height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:8px"><div style="height:100%;width:${Math.min(100, Math.round(100*(1 - blockDaysLeft()/(state.block.weeks*7))))}%;background:var(--accent)"></div></div>
+      <div style="font-size:12px;color:var(--muted)">${state.trainedDays.length - state.block.base.trained} sessions in · report card drops when the clock hits zero</div>
+      <button class="see-all" id="block-cancel" style="margin-top:8px">End block early (graded now)</button>` : `
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Commit to a timeline. When it ends, you get a report card grading your consistency, volume and results against your goal.${state.lastReport ? ` Last block: <b>${state.lastReport.grade}</b> (${state.lastReport.sessions}/${state.lastReport.planned} sessions).` : ''}</div>
+      <div style="display:flex;gap:8px">${[4,8,12].map(w=>`<button class="f-chip" data-blockw="${w}" style="flex:1">${w} weeks</button>`).join('')}</div>`}
+    </div>
     <div class="cust-h">Personality</div>
     <div class="card"><div class="persona-wrap">
       <button class="p-arrow" id="p-left" aria-label="Scroll left">‹</button>
@@ -6751,6 +7051,15 @@ function renderYou(){
       lab.onclick = ()=>{ state.youOpen[key] = !open; renderYou(); };
     });
   })();
+  const trp = $('#tour-replay'); if(trp) trp.onclick = ()=> startTour(0);
+  $$('[data-blockw]').forEach(b=> b.onclick = ()=> startBlock(+b.dataset.blockw));
+  const bcx = $('#block-cancel'); if(bcx) bcx.onclick = ()=>{ if(state.block){
+    /* grade the ELAPSED weeks, not the full plan — ending early isn't cheating the math */
+    const elapsed = Math.max(1, Math.round((simDate() - new Date(state.block.start)) / 6048e5));
+    state.block.weeks = Math.min(state.block.weeks, elapsed);
+    state.block.start = new Date(simDate() - (state.block.weeks*7 + 1)*864e5).toISOString();
+    maybeBlockReport();
+  } };
   renderSprite();   /* fills the close-up preview after every You-tab rebuild */
 }
 
@@ -6812,6 +7121,23 @@ function saveState(){
   }catch(e){ /* storage unavailable/full — run in-memory */ }
 }
 setInterval(()=>{ if(!document.hidden) saveState(); }, 5000);
+/* v165: gentle reminder to CLOSE OUT the session — lifts done, summary never tapped */
+let finishNudgeAt = 0;
+setInterval(()=>{
+  if(document.hidden || state.sessRecorded || !state.exercises.length){ finishNudgeAt = 0; return; }
+  if((state.cardio && state.cardio.on) || state.resting || state.activeSet){ finishNudgeAt = 0; return; }
+  const lifts = state.exercises.filter(e=>!e.cardioSeg && !e.seg);
+  if(!lifts.length){ finishNudgeAt = 0; return; }
+  const allLifted = lifts.every(e=>e.completed || e.done.filter(Boolean).length >= e.sets);
+  const anyDone = lifts.some(e=>e.done.filter(Boolean).length);
+  if(!allLifted || !anyDone){ finishNudgeAt = 0; return; }
+  const now = Date.now();
+  if(!finishNudgeAt){ finishNudgeAt = now + 4*60*1000; return; }   /* arm ~4 min after last lift */
+  if(now >= finishNudgeAt){
+    finishNudgeAt = now + 10*60*1000;   /* then nudge every 10 min until wrapped */
+    toast('🏁 Lifts are in — tap End workout to wrap up and log today\'s session', 4600);
+  }
+}, 30000);
 /* keep the screen awake during an active session so timers stay live (best-effort) */
 let wakeLock = null;
 async function holdWake(){
@@ -6847,6 +7173,7 @@ let bootNewDay = false;
     state.apiKey = null; state.cardio = null; state.activeSet = null;
     state.dayOffset = 0; state.trainDate = 'Today'; state.trainCalOpen = false;
     state.sess = {run:false, paused:false, sec:0};
+    SCHED_KEY = nextSched();   /* v165: restored saves pick up the rotation where it left off */
     obStep = -2;
     if(saved.day !== dayKey(new Date())) bootNewDay = true;
   }catch(e){}
