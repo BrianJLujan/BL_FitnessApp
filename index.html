@@ -444,8 +444,9 @@
   .set-undo:hover{color:var(--accent)}
   /* v165: Start + Undo live side by side — two real boxes, no grey stack */
   .set-actions{display:flex;gap:8px;margin-top:8px;align-items:stretch}
-  .set-actions .set-go,.set-actions .endwork{margin-top:0;flex:2.2;min-width:0}
-  .set-undo-box{flex:1;min-width:0;padding:12px 6px;border-radius:12px;border:1.5px solid var(--hairline);background:var(--surface-2);color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* v166: Start/End and Undo/Cancel are the SAME size — two equal boxes */
+  .set-actions .set-go,.set-actions .endwork{margin-top:0;flex:1;min-width:0;font-size:13px;padding:11px 8px;line-height:1.3}
+  .set-undo-box{flex:1;min-width:0;padding:11px 6px;border-radius:12px;border:1.5px solid var(--hairline);background:var(--surface-2);color:var(--muted);font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .set-undo-box:active{transform:scale(.985)}
   .set-undo-box:hover{color:var(--accent);border-color:var(--accent)}
   /* ---------- pixel lifter HUD animations ---------- */
@@ -922,6 +923,27 @@ let SCHED_KEY = SCHEDULE[TODAY_NAME];
 const START_DATE = new Date(); START_DATE.setHours(0,0,0,0);
 function simDate(){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + (state.dayOffset||0)); return d; }
 function dayKey(d){ return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; }
+/* v166: weigh-in mentions carry the real calendar date — "Saturday 10/25/2026" */
+function nextDayDate(dayName, includeToday){
+  const d = simDate();
+  for(let k = includeToday ? 0 : 1; k <= 7; k++){
+    const t = new Date(d); t.setDate(d.getDate() + k);
+    if(t.toLocaleString('en-US',{weekday:'long'}) === dayName)
+      return `${dayName} ${t.getMonth()+1}/${t.getDate()}/${t.getFullYear()}`;
+  }
+  return dayName;
+}
+function nextWeighIn(){
+  if(!state.weighDays.length) return '—';
+  let best = null, bestK = 99;
+  state.weighDays.forEach(nm=>{
+    for(let k = 1; k <= 7; k++){
+      const t = new Date(simDate()); t.setDate(t.getDate() + k);
+      if(t.toLocaleString('en-US',{weekday:'long'}) === nm && k < bestK){ bestK = k; best = nm; }
+    }
+  });
+  return best ? nextDayDate(best, false) : '—';
+}
 /* v33: unit helpers — internal canonical is lb, display honors state.units */
 const LB2KG = 0.45359237;
 function bw(lb){ return state.units==='kg' ? `${Math.round(lb*LB2KG)} kg` : `${lb} lb`; }
@@ -1299,7 +1321,7 @@ function handleFlowChoice(k, label){
   if(k==='custom'){ setTimeout(showCustomBuilder, 380); return; }
   if(k==='act:weigh'){
     showInput(); pendingIntent = 'weighin';
-    setTimeout(()=>{ promptBubble(`It's ${TODAY_NAME} — one of your weigh-in days. ⚖️ Step on the scale and give me the number.`, ()=>{ pendingIntent = null; }); inputEl.focus(); }, 380);
+    setTimeout(()=>{ promptBubble(`It's ${nextDayDate(TODAY_NAME, true)} — one of your weigh-in days. ⚖️ Step on the scale and give me the number.`, ()=>{ pendingIntent = null; }); inputEl.focus(); }, 380);
     return;
   }
   if(k==='act:food'){
@@ -3890,7 +3912,7 @@ function briefingText(){
   const vitals = state.hasWearable
     ? `You slept <b>${r.sleep}</b> and your HRV is up 6% — recovery looks strong at <b>${r.score}%</b>.`
     : `Sleep, recovery and HRV read <b>N/A</b> — connect a wearable (Whoop, Apple Watch, Garmin, Oura) and I'll start adapting training to your recovery.`;
-  const weigh = (state.weighDays.includes(TODAY_NAME) && !state.weighedToday) ? ` It's also <b>weigh-in day</b> — hit the scale when you're ready.` : '';
+  const weigh = (state.weighDays.includes(TODAY_NAME) && !state.weighedToday) ? ` It's also <b>weigh-in day</b> (${nextDayDate(TODAY_NAME, true)}) — hit the scale when you're ready.` : '';
   const adapt = !state.hasWearable ? '' :
     r.score < 60 ? ` Recovery is <b>low (${r.score}%)</b>, so I've already trimmed today's working weights ~10% — stimulus without digging the hole deeper.` :
     (r.sleepH && r.sleepH < 7) ? ` You were under 7 hours, so one set comes off each compound today — and tonight's bedtime target is <b>10:30 PM</b>.` : '';
@@ -3933,7 +3955,7 @@ function coachReply(text){
     renderYou(); renderFuel(); renderProgress();
     pendingIntent = null;
     const trend = delta <= 0 ? `right on track for your cut — the deficit is doing its job` : `slightly up — could be water, sodium, or carbs from yesterday; the weekly trend is what matters`;
-    return { text:`Logged: <b>${w} lb</b> (${delta>0?'+':''}${delta} lb since last weigh-in). You're ${trend}. Next weigh-in: ${state.weighDays.filter(d=>d!==TODAY_NAME)[0]||TODAY_NAME}.` };
+    return { text:`Logged: <b>${w} lb</b> (${delta>0?'+':''}${delta} lb since last weigh-in). You're ${trend}. Next weigh-in: ${nextWeighIn()}.` };
   }
 
   /* ----- edit profile / names ----- */
