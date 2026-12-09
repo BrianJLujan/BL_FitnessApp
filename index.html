@@ -16,16 +16,17 @@
 <link rel="preconnect" href="https://api.anthropic.com">
 <style>
   :root{
-    --page:#0d0d0d;
-    --surface:#1a1a19;
-    --surface-2:#232322;
-    --surface-3:#2c2c2a;
-    --ink:#ffffff;
-    --ink-2:#c3c2b7;
-    --muted:#96948d;
-    --hairline:rgba(255,255,255,0.10);
-    --grid:#2c2c2a;
-    --baseline:#383835;
+    --page:#0b0e15;
+    --surface:#141926;
+    --surface-2:#1b2232;
+    --surface-3:#242e42;
+    --ink:#f4f6fb;
+    --ink-2:#c4cbda;
+    --muted:#8b93a7;
+    --hairline:rgba(148,163,184,0.16);
+    --grid:#232c3e;
+    --baseline:#323d55;
+    --glow:radial-gradient(900px 480px at 50% -8%, rgba(57,135,229,.16) 0%, transparent 62%);
     --accent:#3987e5;
     --accent-deep:#184f95;
     --aqua:#199e70;
@@ -37,6 +38,7 @@
     --radius:16px;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  .ic{display:inline-block;vertical-align:-3px;flex:none}
   html,body{height:100%;overscroll-behavior:none}
   body{
     background:var(--page);
@@ -46,11 +48,12 @@
     min-height:100vh;
   }
   body.light{
-    --page:#f4f4f1; --surface:#ffffff; --surface-2:#efefec; --surface-3:#e4e4e0;
-    --ink:#0d0d0d; --ink-2:#43423d; --muted:#74726b;
-    --hairline:rgba(11,11,11,.12); --grid:#e1e0d9; --baseline:#c3c2b7;
+    --page:#eef1f6; --surface:#ffffff; --surface-2:#f5f7fb; --surface-3:#e8ecf4;
+    --ink:#101420; --ink-2:#3c4458; --muted:#6d7589;
+    --hairline:rgba(16,24,40,.12); --grid:#e2e6ee; --baseline:#c3cad9;
+    --glow:radial-gradient(900px 480px at 50% -8%, rgba(57,135,229,.10) 0%, transparent 62%);
   }
-  body.light nav{background:rgba(250,250,248,.94)}
+  body.light nav{background:rgba(248,250,253,.9)}
   body.light .briefing{background:linear-gradient(160deg,#e7eefb,#ffffff 70%);border-color:rgba(42,120,214,.4)}
   body.light .briefing .b-stat{background:rgba(11,11,11,.04)}
   body.light .suggest{background:linear-gradient(160deg,#e3f4ec,#ffffff 75%);border-color:rgba(14,122,84,.4)}
@@ -64,7 +67,7 @@
   /* ---------- phone frame ---------- */
   #phone{
     width:100%;max-width:412px;height:100dvh;max-height:880px;
-    background:var(--page);
+    background:var(--glow), var(--page);
     display:flex;flex-direction:column;overflow:hidden;position:relative;
   }
   @media(min-width:480px){
@@ -102,8 +105,10 @@
   #screen-coach.active{display:flex;flex-direction:column}
   /* ---------- cards ---------- */
   .card{
-    background:var(--surface);border:1px solid var(--hairline);
+    background:linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+    border:1px solid var(--hairline);
     border-radius:var(--radius);padding:16px;margin-bottom:12px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.04), 0 6px 18px rgba(0,0,0,.18);
   }
   .card h3{font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:12px;letter-spacing:.2px}
   .card h3 .h3-side{float:right;font-weight:500;color:var(--muted);font-size:12px}
@@ -157,8 +162,8 @@
   #send:active{transform:scale(.94)}
   /* ---------- tab bar ---------- */
   nav{
-    flex:none;display:flex;border-top:1px solid var(--hairline);background:rgba(13,13,13,.92);
-    backdrop-filter:blur(12px);padding:6px 4px calc(8px + env(safe-area-inset-bottom));
+    flex:none;display:flex;border-top:1px solid var(--hairline);background:rgba(13,17,26,.88);
+    backdrop-filter:blur(16px);padding:6px 4px calc(8px + env(safe-area-inset-bottom));
   }
   nav button{
     flex:1;background:none;border:none;color:var(--muted);font-family:inherit;
@@ -267,7 +272,7 @@
   .set-line{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:12px;font-size:13px;font-weight:600;margin-top:8px;border:1px dashed var(--baseline);color:var(--muted)}
   .set-line.done{border:1px solid rgba(12,163,12,.5);background:rgba(12,163,12,.10);color:var(--ink);cursor:pointer;border-style:solid}
   .set-line.done .hr{margin-left:auto;color:#e66767;font-weight:700;font-size:12px;white-space:nowrap}
-  .set-go{width:100%;margin-top:8px;padding:13px;border-radius:12px;border:none;background:var(--accent);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+  .set-go{width:100%;margin-top:8px;padding:13px;border-radius:12px;border:none;background:linear-gradient(180deg,#5a97f2,#2f74d8);box-shadow:0 5px 14px rgba(47,116,216,.35), inset 0 1px 0 rgba(255,255,255,.22);color:#fff;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
   .set-go:active{transform:scale(.985)}
   .set-go.end{background:var(--critical);animation:pulse 1.6s infinite}
   .endwork{width:100%;margin-top:10px;padding:13px;border-radius:12px;border:1px solid var(--good);background:rgba(12,163,12,.15);color:#3ecf96;font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
@@ -277,7 +282,7 @@
   .ctl-row.ctl-grid .ctl{display:grid;grid-template-columns:40px 26px minmax(0,1fr) 26px 14px;align-items:center;gap:4px}
   .ctl-row.ctl-grid .ctl .lb-f{width:100%;min-width:0;box-sizing:border-box}
   .ctl-row .ctl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);font-weight:600}
-  .ctl-row .adj-btn{width:26px;height:26px;font-size:13px;border-radius:8px}
+  .ctl-row .adj-btn{width:30px;height:30px;font-size:14px;border-radius:9px}
   .ctl-row b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:13px}
   .done-flag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.5px;color:#0d0d0d;background:var(--good);border-radius:6px;padding:2px 7px;margin-left:6px;vertical-align:2px}
   .empty-state{text-align:center;padding:44px 24px}
@@ -353,7 +358,7 @@
   .wd-row{display:flex;gap:6px}
   .wd-chip{flex:1;padding:9px 0;border-radius:10px;background:var(--surface-2);border:1px solid var(--hairline);color:var(--muted);font-weight:700;font-size:12px;cursor:pointer;font-family:inherit}
   .wd-chip.sel{background:rgba(57,135,229,.15);border-color:var(--accent);color:var(--accent)}
-  .ob-submit{border:none;background:var(--accent);color:#fff;border-radius:12px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;margin-top:2px}
+  .ob-submit{border:none;background:linear-gradient(180deg,#5a97f2,#2f74d8);box-shadow:0 5px 14px rgba(47,116,216,.3), inset 0 1px 0 rgba(255,255,255,.22);color:#fff;border-radius:12px;padding:13px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;margin-top:2px}
   /* session timer bar */
   .sess-bar{display:flex;align-items:center;gap:10px;margin-top:12px}
   .sess-bar .s-time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;min-width:74px}
@@ -599,10 +604,11 @@
   .date-row::-webkit-scrollbar{display:none}
   .date-row .f-chip{flex:none;padding:7px 14px}
   .toast{
-    position:absolute;top:14px;left:50%;transform:translateX(-50%) translateY(-80px);
+    /* v169: toasts live at the BOTTOM, above the nav — they never cover the header */
+    position:absolute;bottom:84px;left:50%;transform:translateX(-50%) translateY(140px);
     background:var(--surface-3);border:1px solid var(--hairline);border-radius:999px;
     padding:10px 18px;font-size:13px;font-weight:600;z-index:60;transition:transform .3s ease;
-    box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis;
   }
   .toast.on{transform:translateX(-50%) translateY(0)}
   /* accessibility: respect reduced-motion, always show keyboard focus */
@@ -683,14 +689,14 @@
     <div class="screen" id="screen-you"></div>
 
     <div id="rest-overlay">
-      <div class="ro-label" id="ro-label">COOLDOWN</div>
+      <div class="ro-label" id="ro-label">REST</div>
       <div class="ro-count" id="ro-count">150</div>
-      <button class="ro-btn" id="ro-end">▶ End Rest</button>
-      <button class="ro-btn" id="ro-undo" style="opacity:.85">↩ Undo set</button>
+      <button class="ro-btn" id="ro-end"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="7 4 20 12 7 20 7 4"/></svg> End Rest</button>
+      <button class="ro-btn" id="ro-undo" style="opacity:.85"><svg class="ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/></svg> Undo set</button>
     </div>
     <div id="sum-overlay">
       <div class="sum-card">
-        <div class="ro-label">🏁 WORKOUT COMPLETE</div>
+        <div class="ro-label">WORKOUT COMPLETE</div>
         <h2 id="sum-title" style="font-size:20px;margin:8px 0 14px"></h2>
         <div class="b-stats" id="sum-stats"></div>
         <div class="section-label" style="margin:14px 0 6px">vs your last similar session</div>
@@ -759,6 +765,9 @@ const state = {
   block: null,         /* v165: active training block {weeks, start, base:{...}} */
   lastReport: null,    /* the most recent block report card */
   tourDone: false,
+  lastBackupAt: 0,     /* v169: when the user last downloaded a backup */
+  lastBackupNudge: null,
+  rememberKey: false,  /* v169: opt-in — API key survives restarts on THIS phone only */
   weighDays: [],
   signedIn: true,
   mealIdx: 0,
@@ -948,7 +957,7 @@ function nextWeighIn(){
 const LB2KG = 0.45359237;
 function bw(lb){ return state.units==='kg' ? `${Math.round(lb*LB2KG)} kg` : `${lb} lb`; }
 function load(w){ return (typeof w==='number') ? (state.units==='kg' ? `${Math.round(w*LB2KG*2)/2} kg` : `${w} lb`) : w; }
-const RULES = 'Compounds 3–4 × 8–10 · isolation 3 × 10–15 · rest 2 min / 60–90 s · ≤25 working sets · +weight once every set hits the top of the range · 2–3 s eccentrics';
+const RULES = 'Compounds & pull-ups rest 2 min · isolation 60 s · 18 working sets · RIR 1–2 · +weight once every set hits the top of the range · 2–3 s eccentrics';
 const CARDIO = { n:'Treadmill', seg:true, cardioSeg:true, sets:1, target:{w:'',r:''}, last:'—' };
 const CARDIO_SWAPS = ['Outdoor Running','Treadmill','Outdoor Walking','Stair Stepper','Elliptical','Indoor Cycling','Outdoor Cycling','Swimming','Boxing','Pilates','Yoga'];
 
@@ -956,65 +965,60 @@ const PRESETS = {
   /* v121: programs rebuilt on current hypertrophy evidence — each muscle ~2×/week on the
      6-day rotation, compounds first, lengthened-bias isolation, ≤25 working sets per
      session (abs & the cardio finisher don't count toward the cap) */
-  pushA:{name:'Push A', ex:[
-    { n:'Barbell Bench Press', comp:true, note:'', last:'—', target:{w:95,r:8}, sets:4, pr:0, alt:'Machine Chest Press', why:'same press, no spotter needed' },
-    { n:'Standing Barbell Overhead Press', comp:true, note:'', last:'—', target:{w:65,r:8}, sets:3, pr:0, alt:'Seated DB Shoulder Press', why:'same press, more shoulder-stable' },
-    { n:'Incline Dumbbell Press', comp:true, note:'', last:'—', target:{w:50,r:10}, sets:3, pr:0, alt:'Incline Barbell Press', why:'same upper-chest bias' },
-    { n:'Cable Flyes', note:'', last:'—', target:{w:25,r:12}, sets:3, pr:0, alt:'Pec-Deck Machine', why:'same fly pattern under constant tension' },
-    { n:'Cable Lateral Raises', note:'', last:'—', target:{w:15,r:12}, sets:3, pr:0, alt:'DB Lateral Raise', why:'same side-delt bias' },
-    { n:'Overhead Cable Triceps Extensions', note:'', last:'—', target:{w:40,r:12}, sets:3, pr:0, alt:'Skullcrushers', why:'same long-head stretch' },
-    { n:'Cable Pushdowns', note:'', last:'—', target:{w:50,r:12}, sets:3, pr:0, alt:'Bench Dips', why:'same triceps focus' },
-    CARDIO]},
-  pullA:{name:'Pull A', ex:[
-    { n:'T-Bar Rows', comp:true, note:'', last:'—', target:{w:90,r:8}, sets:4, pr:0, alt:'Chest-Supported Row', why:'same row, lower-back friendly' },
-    { n:'Pull-ups', comp:true, note:'', last:'—', target:{w:0,r:8}, sets:3, pr:0, alt:'Lat Pulldown', why:'same vertical pull' },
-    { n:'Lat Pulldown', comp:true, note:'', last:'—', target:{w:100,r:10}, sets:3, pr:0, alt:'Neutral-Grip Pulldown', why:'same lat bias, friendlier grip' },
-    { n:'Seated Cable Rows', comp:true, note:'', last:'—', target:{w:110,r:10}, sets:3, pr:0, alt:'Single-Arm DB Row', why:'same horizontal pull' },
-    { n:'Rear Cable Flyes', note:'', last:'—', target:{w:15,r:15}, sets:3, pr:0, alt:'Reverse Pec-Deck', why:'same rear-delt bias' },
-    { n:'Incline Dumbbell Curls', note:'', last:'—', target:{w:25,r:12}, sets:3, pr:0, alt:'Incline Cable Curls', why:'same lengthened-position stretch' },
-    { n:'Preacher Curls', note:'', last:'—', target:{w:45,r:12}, sets:3, pr:0, alt:'EZ-Bar Curl', why:'same strict-form bias' },
-    CARDIO]},
-  legsA:{name:'Legs A', ex:[
-    { n:'Barbell Squats', comp:true, note:'', last:'—', target:{w:135,r:8}, sets:4, pr:0, alt:'Hack Squat', why:'same quad-dominant pattern' },
-    { n:'Romanian Deadlifts', comp:true, note:'', last:'—', target:{w:135,r:10}, sets:3, pr:0, alt:'Stiff-Leg Deadlift', why:'same hinge pattern' },
-    { n:'Leg Press', comp:true, note:'', last:'—', target:{w:180,r:10}, sets:3, pr:0, alt:'Bulgarian Split Squat', why:'same quad drive' },
-    { n:'Leg Curls', note:'', last:'—', target:{w:90,r:12}, sets:3, pr:0, alt:'Seated Leg Curl', why:'same hamstring bias' },
-    { n:'Leg Extensions', note:'', last:'—', target:{w:90,r:12}, sets:3, pr:0, alt:'Sissy Squat', why:'same quad isolation' },
-    { n:'Standing Calf Raises', note:'', last:'—', target:{w:135,r:12}, sets:4, pr:0, alt:'Leg-Press Calf Raise', why:'same stretch-focused calf work' },
-    { n:'Hanging Leg Raise', note:'', last:'—', target:{w:0,r:12}, sets:3, pr:0, alt:'Cable Crunch', why:'same core flexion — bonus, not counted' },
-    CARDIO]},
-  pushB:{name:'Push B', ex:[
-    { n:'Standing Barbell Overhead Press', comp:true, note:'', last:'—', target:{w:65,r:8}, sets:4, pr:0, alt:'Machine Shoulder Press', why:'same press, fixed path' },
-    { n:'Incline Barbell Press', comp:true, note:'', last:'—', target:{w:95,r:8}, sets:3, pr:0, alt:'Incline Dumbbell Press', why:'same incline pattern' },
-    { n:'Flat Dumbbell Bench', comp:true, note:'', last:'—', target:{w:45,r:10}, sets:3, pr:0, alt:'Machine Chest Press', why:'same press, deeper stretch' },
-    { n:'Pec-Deck Machine', note:'', last:'—', target:{w:90,r:12}, sets:3, pr:0, alt:'Cable Flyes', why:'same fly pattern' },
-    { n:'DB Lateral Raise', note:'', last:'—', target:{w:15,r:12}, sets:3, pr:0, alt:'Machine Lateral Raise', why:'same side-delt bias' },
-    { n:'Skullcrushers', note:'', last:'—', target:{w:40,r:12}, sets:3, pr:0, alt:'JM Press', why:'same triceps bias' },
-    { n:'Dips', comp:true, note:'', last:'—', target:{w:0,r:10}, sets:3, pr:0, alt:'Bench Dips', why:'same lower-chest/triceps bias' },
-    CARDIO]},
-  pullB:{name:'Pull B', ex:[
-    { n:'Weighted Pull-up', comp:true, note:'', last:'—', target:{w:0,r:6}, sets:4, pr:0, alt:'Assisted Pull-up', why:'same movement, scaled load' },
-    { n:'Chest-Supported Row', comp:true, note:'', last:'—', target:{w:90,r:10}, sets:3, pr:0, alt:'Meadows Row', why:'same row, strict torso' },
-    { n:'Neutral-Grip Pulldown', comp:true, note:'', last:'—', target:{w:100,r:10}, sets:3, pr:0, alt:'Lat Pulldown', why:'same vertical pull' },
-    { n:'Single-Arm DB Row', comp:true, note:'', last:'—', target:{w:50,r:10}, sets:3, pr:0, alt:'Seated Cable Rows', why:'same pull, unilateral' },
-    { n:'Reverse Pec-Deck', note:'', last:'—', target:{w:90,r:15}, sets:3, pr:0, alt:'Face Pulls', why:'same rear-delt bias' },
-    { n:'Standing Cable Curls', note:'', last:'—', target:{w:40,r:12}, sets:3, pr:0, alt:'Bayesian Cable Curl', why:'same constant-tension curl' },
-    { n:'Hammer Curls', note:'', last:'—', target:{w:25,r:12}, sets:3, pr:0, alt:'Preacher Hammer Curls', why:'same brachialis bias' },
-    CARDIO]},
-  legsB:{name:'Legs B', ex:[
-    { n:'Hack Squat', comp:true, note:'', last:'—', target:{w:135,r:10}, sets:4, pr:0, alt:'Front Squat', why:'same quad-dominant pattern' },
-    { n:'Hip Thrusts', comp:true, note:'', last:'—', target:{w:135,r:10}, sets:3, pr:0, alt:'Glute Bridge', why:'same glute drive' },
-    { n:'Bulgarian Split Squat', comp:true, note:'', last:'—', target:{w:40,r:10}, sets:3, pr:0, alt:'Walking Lunges', why:'same unilateral pattern' },
-    { n:'Lying Leg Curl', note:'', last:'—', target:{w:90,r:12}, sets:3, pr:0, alt:'Nordic Curl', why:'same hamstring bias' },
-    { n:'Leg Extensions', note:'', last:'—', target:{w:90,r:15}, sets:3, pr:0, alt:'Sissy Squat', why:'same quad isolation' },
-    { n:'Seated Calf Raise', note:'', last:'—', target:{w:90,r:15}, sets:4, pr:0, alt:'Standing Calf Raises', why:'same soleus bias' },
-    { n:'Cable Crunch', note:'', last:'—', target:{w:40,r:12}, sets:3, pr:0, alt:'Ab-Wheel Rollout', why:'same core flexion — bonus, not counted' },
-    CARDIO]},
-  recoveryDay:{name:'Sunday Recovery', seg:[
+  pushA:{name:'Push A · Upper Chest', ex:[
+    { n:'Incline Dumbbell Press', comp:true, note:'', last:'—', target:{w:50,r:'8–12'}, sets:3, pr:0, alt:'Incline Barbell Press', why:'same upper-chest bias' },
+    { n:'Flat Dumbbell Bench', comp:true, note:'', last:'—', target:{w:45,r:'8–12'}, sets:3, pr:0, alt:'Machine Chest Press', why:'same press, deeper stretch' },
+    { n:'Standing Barbell Overhead Press', comp:true, note:'', last:'—', target:{w:65,r:'8–10'}, sets:3, pr:0, alt:'Seated DB Shoulder Press', why:'same press, more shoulder-stable' },
+    { n:'Cable Lateral Raises', note:'', last:'—', target:{w:15,r:'12–15'}, sets:3, pr:0, alt:'DB Lateral Raise', why:'same side-delt bias' },
+    { n:'Overhead Cable Triceps Extensions', note:'', last:'—', target:{w:40,r:'10–12'}, sets:3, pr:0, alt:'Skullcrushers', why:'same long-head stretch' },
+    { n:'Cable Pushdowns', note:'', last:'—', target:{w:50,r:'10–12'}, sets:3, pr:0, alt:'Bench Dips', why:'same triceps focus' },
+    {...CARDIO, cardDur:25}]},
+  pullA:{name:'Pull A · Back Thickness', ex:[
+    { n:'Assisted Pull-up', comp:true, note:'', last:'—', target:{w:0,r:8}, sets:4, pr:0, alt:'Lat Pulldown', why:'same vertical pull, scaled load' },
+    { n:'T-Bar Rows', comp:true, note:'', last:'—', target:{w:90,r:'8–12'}, sets:3, pr:0, alt:'Chest-Supported Row', why:'same row, lower-back friendly' },
+    { n:'Neutral-Grip Pulldown', comp:true, note:'', last:'—', target:{w:100,r:'10–12'}, sets:2, pr:0, alt:'Lat Pulldown', why:'same lat bias, friendlier grip' },
+    { n:'Reverse Pec-Deck', note:'', last:'—', target:{w:90,r:'12–15'}, sets:3, pr:0, alt:'Face Pulls', why:'same rear-delt bias' },
+    { n:'Preacher Curls', note:'', last:'—', target:{w:45,r:'10–12'}, sets:3, pr:0, alt:'EZ-Bar Curl', why:'same strict-form bias' },
+    { n:'Seated Cable Curls', note:'', last:'—', target:{w:40,r:'10–12'}, sets:3, pr:0, alt:'Standing Cable Curls', why:'same constant-tension curl' },
+    {...CARDIO, cardDur:25}]},
+  legsA:{name:'Legs A · Quad Emphasis', ex:[
+    { n:'Hack Squat', comp:true, note:'', last:'—', target:{w:135,r:'8–12'}, sets:3, pr:0, alt:'Barbell Squats', why:'same quad-dominant pattern' },
+    { n:'Romanian Deadlifts', comp:true, note:'', last:'—', target:{w:135,r:'8–10'}, sets:3, pr:0, alt:'Stiff-Leg Deadlift', why:'same hinge pattern' },
+    { n:'Hip Thrusts', comp:true, note:'', last:'—', target:{w:135,r:'10–12'}, sets:3, pr:0, alt:'Glute Bridge', why:'same glute drive' },
+    { n:'Seated Leg Curl', note:'', last:'—', target:{w:90,r:'10–12'}, sets:3, pr:0, alt:'Lying Leg Curl', why:'same hamstring bias' },
+    { n:'Leg Extensions', note:'', last:'—', target:{w:90,r:'12–15'}, sets:3, pr:0, alt:'Sissy Squat', why:'same quad isolation' },
+    { n:'Standing Calf Raises', note:'', last:'—', target:{w:135,r:'12–15'}, sets:3, pr:0, alt:'Seated Calf Raise', why:'same stretch-focused calf work' },
+    {...CARDIO, cardDur:15}]},
+  pushB:{name:'Push B · Chest & Triceps', ex:[
+    { n:'Flat Dumbbell Bench', comp:true, note:'', last:'—', target:{w:45,r:'8–12'}, sets:3, pr:0, alt:'Machine Chest Press', why:'same press, deeper stretch' },
+    { n:'Incline Dumbbell Press', comp:true, note:'', last:'—', target:{w:50,r:'8–12'}, sets:3, pr:0, alt:'Incline Barbell Press', why:'same upper-chest bias' },
+    { n:'Standing Barbell Overhead Press', comp:true, note:'', last:'—', target:{w:65,r:'8–10'}, sets:3, pr:0, alt:'Machine Shoulder Press', why:'same press, fixed path' },
+    { n:'Dips', comp:true, note:'', last:'—', target:{w:0,r:'8–12'}, sets:3, pr:0, alt:'Bench Dips', why:'same lower-chest/triceps bias' },
+    { n:'Cable Lateral Raises', note:'', last:'—', target:{w:15,r:'12–15'}, sets:3, pr:0, alt:'Machine Lateral Raise', why:'same side-delt bias' },
+    { n:'Skullcrushers', note:'', last:'—', target:{w:40,r:'10–12'}, sets:3, pr:0, alt:'JM Press', why:'same triceps bias' },
+    {...CARDIO, cardDur:25}]},
+  pullB:{name:'Pull B · Back Width', ex:[
+    { n:'Assisted Pull-up', comp:true, note:'', last:'—', target:{w:0,r:8}, sets:4, pr:0, alt:'Lat Pulldown', why:'same vertical pull, scaled load' },
+    { n:'Wide-Grip Lat Pulldown', comp:true, note:'', last:'—', target:{w:100,r:'10–12'}, sets:2, pr:0, alt:'Lat Pulldown', why:'same pull, width bias' },
+    { n:'Seated Cable Rows', comp:true, note:'', last:'—', target:{w:110,r:'8–12'}, sets:3, pr:0, alt:'Single-Arm DB Row', why:'same horizontal pull' },
+    { n:'Reverse Pec-Deck', note:'', last:'—', target:{w:90,r:'12–15'}, sets:3, pr:0, alt:'Face Pulls', why:'same rear-delt bias' },
+    { n:'Seated Cable Curls', note:'', last:'—', target:{w:40,r:'10–12'}, sets:3, pr:0, alt:'Standing Cable Curls', why:'same constant-tension curl' },
+    { n:'Preacher Curls', note:'', last:'—', target:{w:45,r:'10–12'}, sets:3, pr:0, alt:'EZ-Bar Curl', why:'same strict-form bias' },
+    { n:'V-Ups', note:'', last:'—', target:{w:0,r:15}, sets:3, pr:0, alt:'Sit-ups', why:'same core flexion — bonus, not counted' },
+    { n:'Side Planks', note:'', last:'—', target:{w:0,r:'30s/side'}, sets:3, pr:0, alt:'Plank Series', why:'same anti-rotation core — bonus, not counted' },
+    {...CARDIO, cardDur:25}]},
+  legsB:{name:'Legs B · Glute Emphasis', ex:[
+    { n:'Bulgarian Split Squat', comp:true, note:'', last:'—', target:{w:40,r:'8–12'}, sets:3, pr:0, alt:'Walking Lunges', why:'same unilateral pattern' },
+    { n:'Romanian Deadlifts', comp:true, note:'', last:'—', target:{w:135,r:'10–12'}, sets:3, pr:0, alt:'Stiff-Leg Deadlift', why:'same hinge pattern' },
+    { n:'Hip Thrusts', comp:true, note:'', last:'—', target:{w:135,r:'10–12'}, sets:3, pr:0, alt:'Glute Bridge', why:'same glute drive' },
+    { n:'Lying Leg Curl', note:'', last:'—', target:{w:90,r:'10–12'}, sets:3, pr:0, alt:'Nordic Curl', why:'same hamstring bias' },
+    { n:'Leg Extensions', note:'', last:'—', target:{w:90,r:'12–15'}, sets:3, pr:0, alt:'Sissy Squat', why:'same quad isolation' },
+    { n:'Standing Calf Raises', note:'', last:'—', target:{w:135,r:'12–15'}, sets:3, pr:0, alt:'Seated Calf Raise', why:'same stretch-focused calf work' },
+    {...CARDIO, cardDur:15}]},
+  recoveryDay:{name:'Sunday · Active Recovery', seg:[
     'Rest from lifting — no exceptions',
-    'Walk — 8,000–12,000 steps',
-    'Stretch — 15–20 min',
-    'Foam roll — as needed',
+    'Walk — 45–60 min, easy pace',
+    'Light stretching & mobility — 15–20 min',
     'Meal prep for the week',
     'Lights out early — 8–9 h sleep target']},
   fullA:{name:'Full Body A', ex:[
@@ -1052,7 +1056,7 @@ PRESETS.broShoulders = {name:'Shoulders', ex:[
     { n:'DB Front Raises', note:'', last:'—', target:{w:15,r:12}, sets:2, pr:0, alt:'Cable Front Raise', why:'same front-delt bias' },
     { n:'Barbell Shrugs', note:'', last:'—', target:{w:135,r:12}, sets:3, pr:0, alt:'DB Shrugs', why:'same traps focus' },
   CARDIO]};
-PRESETS.broLegs = {name:'Legs · Bro Split', ex: PRESETS.legsA.ex};
+PRESETS.broLegs = {name:'Legs', ex: PRESETS.legsA.ex};
 PRESETS.chest = {name:'Chest Day', ex: PRESETS.broChest.ex};
 PRESETS.fullB = {name:'Full Body B', ex:[
     { n:'Standing Barbell Overhead Press', comp:true, note:'', last:'—', target:{w:65,r:8}, sets:3, pr:0, alt:'Seated DB Shoulder Press', why:'same press' },
@@ -1084,15 +1088,15 @@ const EX_LIB = {
   'Rear Delts':['Rear Cable Flyes','Reverse Pec-Deck','Face Pulls'],
   'Front Delts':['DB Front Raises','Cable Front Raise'],
   'Triceps':['Cable Pushdowns','Overhead Cable Triceps Extensions','Skullcrushers','JM Press','Cross-Body Extension','Dips','Bench Dips'],
-  'Back — Vertical Pull':['Pull-ups','Weighted Pull-up','Lat Pulldown','Machine Lat Pulldown','Neutral-Grip Pulldown','Assisted Pull-up'],
+  'Back — Vertical Pull':['Pull-ups','Weighted Pull-up','Lat Pulldown','Machine Lat Pulldown','Wide-Grip Lat Pulldown','Neutral-Grip Pulldown','Assisted Pull-up'],
   'Back — Horizontal Pull':['T-Bar Rows','Seated Cable Rows','Chest-Supported Row','Barbell Row','Single-Arm DB Row','Meadows Row'],
-  'Biceps':['Incline Dumbbell Curls','Standing Cable Curls','Preacher Curls','Preacher Hammer Curls','Bayesian Cable Curl','EZ-Bar Curl','Hammer Curls','Incline Cable Curls'],
+  'Biceps':['Incline Dumbbell Curls','Standing Cable Curls','Seated Cable Curls','Preacher Curls','Preacher Hammer Curls','Bayesian Cable Curl','EZ-Bar Curl','Hammer Curls','Incline Cable Curls'],
   'Quads':['Barbell Squats','Hack Squat','Leg Press','Leg Extensions','Front Squat','Bulgarian Split Squat','Sissy Squat'],
   'Hamstrings':['Romanian Deadlifts','Seated Leg Curl','Leg Curls','Lying Leg Curl','Nordic Curl','Stiff-Leg Deadlift'],
   'Glutes':['Hip Thrusts','Glute Bridge','Walking Lunges','Deep Pause Squat','Cable Kickback'],
   'Calves':['Standing Calf Raises','Seated Calf Raise','Leg-Press Calf Raise'],
   'Traps':['Barbell Shrugs','DB Shrugs'],
-  'Abs / Core':['Hanging Leg Raise','Cable Crunch','Ab-Wheel Rollout','Plank Series','Sit-ups','V-Ups','Dragon Flags','Decline Sit-ups'],
+  'Abs / Core':['Hanging Leg Raise','Cable Crunch','Ab-Wheel Rollout','Plank Series','Side Planks','Sit-ups','V-Ups','Dragon Flags','Decline Sit-ups'],
 };
 /* v50: movement-pattern classifier — compounds earn the long rest, isolations the short one */
 const isComp = n => /press|bench\b|squat|deadlift|rows?\b|pull-?up|pulldown|dips?\b|thrust|bridge|lunge|push-?up/i.test(n) && !/calf|face pull/i.test(n);
@@ -1102,6 +1106,45 @@ Object.entries(EX_LIB).forEach(([mg,list])=>list.forEach(n=>{ if(!NAME2MG[n]) NA
 const hashN = s=>{ let h=0; for(const c of s) h=(h*31+c.charCodeAt(0))%997; return h; };
 /* v34: escape anything user-typed before it touches innerHTML */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ============ v169: standardized icon set — inline SVG, inherits text color ============ */
+const ICONS = {
+  dumbbell:'<rect x="2" y="9" width="3" height="6" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/>',
+  activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+  utensils:'<path d="M3 2v7a3 3 0 0 0 6 0V2"/><path d="M6 2v20"/><path d="M21 15V2a5 5 0 0 0-4 5v6a2 2 0 0 0 2 2h2Z"/><path d="M21 15v7"/>',
+  chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+  droplet:'<path d="M12 2.7l5.66 5.63a8 8 0 1 1-11.31 0z"/>',
+  heart:'<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>',
+  chart:'<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+  calendar:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  undo:'<path d="M3 12a9 9 0 1 0 2.64-6.36L3 8"/><path d="M3 3v5h5"/>',
+  play:'<polygon points="7 4 20 12 7 20 7 4"/>',
+  stop:'<rect x="6" y="6" width="12" height="12" rx="2"/>',
+  flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+  plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  lock:'<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  clipboard:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  book:'<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>',
+  moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>',
+  wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  scale:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10a4 4 0 0 1 8 0"/><path d="m12 10 1.8-1.8"/>',
+  flask:'<path d="M10 2v6L4.5 18a2 2 0 0 0 1.8 3h11.4a2 2 0 0 0 1.8-3L14 8V2"/><path d="M8.5 2h7"/><path d="M7 15h10"/>',
+  shield:'<path d="M12 22s8-3 8-10V5l-8-3-8 3v7c0 7 8 10 8 10z"/>',
+  star:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  file:'<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  globe:'<circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+  shuffle:'<path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="m4 4 5 5"/>',
+  bulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.4 1 2.3h6c0-.9.4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',
+  spark:'<path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"/>',
+};
+const ic = (n, s=15) => `<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]||''}</svg>`;
 const MG_BASE = {'Chest — Press':160,'Chest — Fly':35,'Shoulders — Press':100,'Side Delts':22,'Rear Delts':18,'Front Delts':20,'Triceps':50,'Back — Vertical Pull':120,'Back — Horizontal Pull':140,'Biceps':45,'Quads':220,'Hamstrings':140,'Glutes':250,'Calves':170,'Traps':180,'Abs / Core':60};
 const NAME2KEY = {'Incline Dumbbell Press':'incline','Barbell Bench Press':'bench','Barbell Squats':'squat','Hip Thrusts':'hip','Romanian Deadlifts':'rdl','Weighted Pull-up':'pullup','Standing Barbell Overhead Press':'ohp'};
 Object.entries(EX_LIB).forEach(([mg,list])=>list.forEach(n=>{
@@ -1207,7 +1250,7 @@ function applyPreset(key){
    Guided button flow — chat stays hidden until a choice is made
    ============================================================ */
 const FLOW = {
-  root:{q:`What would you like to do today?`, opts:[['🏋️ Weightlifting','wl'],['🏃 Cardio','cardio'],['🍗 Log Food','act:food'],['💬 Ask / Tell Me Anything','act:ask']]},
+  root:{q:`What would you like to do today?`, opts:[[`${ic('dumbbell',15)} Weightlifting`,'wl'],[`${ic('activity',15)} Cardio`,'cardio'],[`${ic('utensils',15)} Log Food`,'act:food'],[`${ic('chat',15)} Ask / Tell Me Anything`,'act:ask']]},
   wl:{q:`Choose your split — tap "About" on any of them if you want the honest pros and cons first:`,
       opts:[['PPL','ppl'],['Full-Body','fb'],['Bro Split','bro'],['🛠️ Custom','custom']],
       info:[['ⓘ About PPL','ppl'],['ⓘ About Full-Body','full'],['ⓘ About Bro Split','bro'],['ⓘ About Custom','custom']]},
@@ -1221,7 +1264,7 @@ const FLOW = {
   fb:{q:`Pick today's workout:`, opts:[['Full Body A','fullA'],['Full Body B','fullB'],['Full Body C','fullC']],
       info:[['ⓘ Full Body A','w:fullA'],['ⓘ Full Body B','w:fullB'],['ⓘ Full Body C','w:fullC']]},
   cardio:{q:`What kind of cardio?`, opts:[['Outdoor Running','c:run'],['Treadmill','c:tread'],['Outdoor Walking','c:walk'],['Stair Stepper','c:stair'],['Elliptical','c:ellip'],['Cycling','bikeKind'],['Swimming','c:swim'],['Boxing','c:box'],['Pilates','c:pil'],['Yoga','c:yoga']]},
-  bikeKind:{q:`Indoor or outdoor?`, opts:[['🚴 Indoor Cycling','c:bikein'],['🚵 Outdoor Cycling','c:bikeout']]},
+  bikeKind:{q:`Indoor or outdoor?`, opts:[[`${ic('activity',14)} Indoor Cycling`,'c:bikein'],[`${ic('activity',14)} Outdoor Cycling`,'c:bikeout']]},
 };
 
 function hideInput(){ $('#inputbar').style.display='none'; }
@@ -1264,7 +1307,7 @@ function showFlow(key, skipMem){
     d.innerHTML = `<span class="tag">${state.coachName} · ${flav().t}</span>You've been running <b>${names[state.lastSplit]||'your split'}</b>. Continue it, or try something different today?
       <div class="btn-panel">
         <button class="opt-btn" data-sm="cont">▶ Continue ${names[state.lastSplit]||''}</button>
-        <button class="opt-btn" data-sm="diff">🔀 Something different</button>
+        <button class="opt-btn" data-sm="diff">${ic('shuffle',14)} Something different</button>
       </div>
       <div class="btn-panel" style="margin-top:8px"><button class="back-sub" data-sm="back">← Go back</button></div>`;
     chatEl.appendChild(d); scrollChat();
@@ -1360,12 +1403,12 @@ function handleFlowChoice(k, label){
       ev.target.disabled = true; ev.target.classList.add('dim');
       showFlow(ev.target.dataset.gb);
     };
-    showTrainCountdown(6);
-  }, 380);
+    showTrainCountdown(3);
+  }, 140);
 }
 
 /* v115: the wait to Train is visible and skippable — countdown with a start-now button */
-function showTrainCountdown(sec=6){
+function showTrainCountdown(sec=3){
   const d = document.createElement('div');
   d.className = 'msg bot';
   d.style.background = 'none'; d.style.border = 'none'; d.style.padding = '0';
@@ -1485,7 +1528,7 @@ function showFoodOptions(){
             typing.remove();
             const {tot, items} = logLLMMeal(p, 'photo — ' + items0(p));
             addMsg(`📷 My read: <b>${items0(p)}</b> — <b>~${tot.cal} kcal · ${tot.p}g P · ${tot.c}g C · ${tot.f}g F</b> <i>(±20% — photo estimates are directional)</i>. Logged as meal ${state.meals.length}.\n\n<span style="font-size:10px;color:var(--muted)">⚡ live AI vision — vitamins & minerals updated too</span>`, 'bot');
-            setTimeout(()=>showFlow('root'), 1400);
+            setTimeout(()=>showFlow('root'), 450);
           }).catch(()=>{
             typing.remove();
             addMsg(`📷 I couldn't read that photo — bad angle or low light happens. Describe the meal to me instead and I'll log it.`, 'bot');
@@ -1504,7 +1547,7 @@ function showFoodOptions(){
         transientScene('eat');
         renderFuel(); showInput();
         addMsg(`📷 My read: <b>grilled chicken bowl with rice and vegetables</b> — roughly <b>~${est.cal} kcal · ${est.p}g P · ${est.c}g C · ${est.f}g F</b> <i>(±20% — photo estimates are directional)</i>. Logged as meal ${state.meals.length}.\n\nFor tighter numbers next time, just describe it to me — portions and all.`, 'bot');
-        setTimeout(()=>showFlow('root'), 1200);
+        setTimeout(()=>showFlow('root'), 450);
       }, 1600);
     };
     rd.readAsDataURL(file);
@@ -1533,7 +1576,7 @@ const CARDIO_TARGETS = {
 };
 const CARDIO_CFG = {
   run:    [{k:'dur',lab:'Time',v:30,step:1,unit:' min'},{k:'dist',lab:'Distance',v:3.1,step:0.25,unit:' mi'}],
-  tread:  [{k:'dur',lab:'Time',v:30,step:1,unit:' min'},{k:'speed',lab:'Speed',v:3.5,step:0.1,unit:' mph'},{k:'inc',lab:'Incline',v:6,step:0.5,unit:''}],
+  tread:  [{k:'dur',lab:'Time',v:30,step:1,unit:' min'},{k:'speed',lab:'Speed',v:3.5,step:0.1,unit:' mph'},{k:'inc',lab:'Incline',v:0,step:0.5,unit:''}],
   stair:  [{k:'dur',lab:'Time',v:25,step:1,unit:' min'},{k:'lvl',lab:'Level',v:8,step:1,unit:''}],
   ellip:  [{k:'dur',lab:'Time',v:30,step:1,unit:' min'},{k:'res',lab:'Resistance',v:8,step:1,unit:''},{k:'dist',lab:'Distance',v:2,step:0.25,unit:' mi'}],
   bikein: [{k:'dur',lab:'Time',v:30,step:1,unit:' min'},{k:'res',lab:'Resistance',v:8,step:1,unit:''},{k:'dist',lab:'Distance',v:5,step:0.25,unit:' mi'}],
@@ -1616,7 +1659,7 @@ let cardioT = null;
 /* v165: spoken + on-screen distance callouts during cardio — every mile (or km in
    metric). Voice piggybacks the browser's speech engine; the toast always shows. */
 function announce(msg){
-  toast('📢 ' + msg, 3800);
+  toast(msg, 3800);
   try{
     if('speechSynthesis' in window){
       const u = new SpeechSynthesisUtterance(msg.replace(/—/g, ','));
@@ -1695,7 +1738,7 @@ function showRunGoalChoice(type, label){
     <div class="btn-panel">
       <button class="opt-btn" data-rgoal="fivek">🏁 5K</button>
       <button class="opt-btn" data-rgoal="tenk">🏁 10K</button>
-      <button class="opt-btn" data-rgoal="half">🏅 Half Marathon</button>
+      <button class="opt-btn" data-rgoal="half">${ic('trophy',14)} Half Marathon</button>
       <button class="opt-btn" data-rgoal="mara">🏆 Marathon</button>
       <button class="opt-btn learn" data-rgoal="">No race — just moving</button>
     </div>`;
@@ -1841,7 +1884,7 @@ function cardioLive(type, name, cfg, vals){
       if(c.mode==='dist' && c.gps && c.vals.dist > 0 && c.dist >= c.vals.dist*1.609344){ toast('🏁 Distance reached — goal complete'); endCardio(); return; }
     }
     const cEl = $('#ct-cal');
-    if(cEl) cEl.textContent = `🔥 ~${Math.round(c.cal)} kcal est.`;
+    if(cEl) cEl.innerHTML = `${ic('flame',12)} ~${Math.round(c.cal)} kcal est.`;
     const shown = c.mode==='down' ? Math.max(0, c.dur*60 - c.sec) : c.sec;
     const tEl = $('#ct-timer');
     if(tEl) tEl.textContent = `${String(Math.floor(shown/60)).padStart(2,'0')}:${String(shown%60).padStart(2,'0')}`;
@@ -1939,11 +1982,11 @@ function endCardio(){
       `<div class="sum-row" style="font-weight:700"><span>🏋️ Lifting — ${liftMins} min</span><span class="up">${doneSets} / ${totSets} sets</span></div>`
       + rows.map(r=>`<div class="sum-row"><span>${r.n}</span><span class="${r.delta===null?'na':r.delta>0?'up':r.delta<0?'dn':'na'}">${r.delta===null?'N/A — first time':(r.delta>0?'+':'')+r.delta+'% weight'}</span></div>`).join('')
       + `<div class="sum-row" style="font-weight:700"><span>🏃 ${CARDIO_TARGETS[c.type][0]} — ${mins}:${String(s).padStart(2,'0')}</span><span class="up">${c.gps? c.dist.toFixed(2)+' km' : (c.cfg.filter(cc=>cc.k!=='dur').map(cc=>`${cc.lab} ${c.vals[cc.k]}${cc.unit}`).join(' · ')||'timed')}</span></div>
-         <div class="sum-row"><span>Cardio calories (est.)</span><span style="color:#eb6834;font-weight:700">🔥 ~${Math.round(c.cal)} kcal</span></div>
+         <div class="sum-row"><span>Cardio calories (est.)</span><span style="color:#eb6834;font-weight:700">${ic('flame',12)} ~${Math.round(c.cal)} kcal</span></div>
          ${maxHr?`<div class="sum-row"><span>Peak heart rate</span><span style="color:#e66767;font-weight:700">${maxHr} bpm</span></div>`:''}${raceGoalRow(c)}`;
     openSummary();
     pendingSummaryMsg = `Full session logged: <b>${state.sessionName}</b> (${liftMins} min · ${doneSets}/${totSets} sets) + <b>${CARDIO_TARGETS[c.type][0]}</b> (${mins} min ${s}s) — <b>~${liftCal + Math.round(c.cal)} kcal</b> total${maxHr?`, peak ♥ ${maxHr}`:''}. Saved to your training calendar.${raceGoalMsg(c)}`;
-    toast(`🏁 ${state.sessionName} + cardio complete`);
+    toast(`${state.sessionName} + cardio complete ✓`);
     state.cardio = null;
     renderTrain();
     return;
@@ -1957,7 +2000,7 @@ function endCardio(){
   $('#sum-list').innerHTML =
     (c.gps? c.splits.map((sp,i)=>`<div class="sum-row"><span>Km ${i+1}</span><span class="up">${fmtPace(sp)}</span></div>`).join('') : '')
     + (c.gps? `<div class="sum-row"><span>Avg pace</span><span class="up">${fmtPace(c.sec/Math.max(c.dist,0.001))}/km</span></div>` : `<div class="sum-row"><span>Settings</span><span class="na">${cardioTargetStr(c.cfg, c.vals, c.mode)}</span></div>`)
-    + `<div class="sum-row"><span>Calories burned (session est.)</span><span style="color:#eb6834;font-weight:700">🔥 ~${Math.round(c.cal)} kcal</span></div>
+    + `<div class="sum-row"><span>Calories burned (session est.)</span><span style="color:#eb6834;font-weight:700">${ic('flame',12)} ~${Math.round(c.cal)} kcal</span></div>
        ${maxHr?`<div class="sum-row"><span>Peak heart rate</span><span style="color:#e66767;font-weight:700">${maxHr} bpm</span></div>`:''}
        ${raceGoalRow(c)}<div class="sum-row"><span>vs last ${c.name}</span><span class="na">N/A — first logged session</span></div>`;
   openSummary();
@@ -2217,9 +2260,9 @@ function answerQuestion(t){
   if(/(jeff nippard|dr\.?\s?mike|israetel|renaissance periodization|\brp\b|source|where.{0,15}(info|data)|research|stud(y|ies)|science|evidence|peer.?review)/.test(t))
     return `Everything I program is anchored to peer-reviewed exercise and nutrition science:\n\n• <b>Volume</b>: ~10–20 hard sets/muscle/week (dose-response meta-analyses, Schoenfeld et al.)\n• <b>Protein</b>: 1.6–2.2 g/kg/day (Morton et al. 2018, BJSM meta-analysis — your ${state.macros.protein.t} g target sits here)\n• <b>Rep targets</b>: anywhere from 5–30 reps grows muscle similarly when sets approach failure (Schoenfeld et al. 2021)\n• <b>Long-muscle-length work</b>: lengthened-position training matches or beats full ROM in recent trials and 2024–25 meta-analyses (Maeo et al.; Wolf et al. 2025) — why your plan favors incline curls, overhead extensions, and seated leg curls\n• <b>Rest</b>: ≥2 min on compounds beats short rest (Grgic et al. 2018)\n\n<i>In the full product every recommendation links to its DOI so you can read the source yourself.</i>`;
   if(/(training rules|my rules|progression rule|when.{0,15}(increase|add) weight|how long.{0,15}rest|rest between)/.test(t))
-    return `Your training rules, as I have them:\n\n• <b>Compounds</b> — 3–4 × 8–10, rest 2 min\n• <b>Isolation</b> — 3 × 10–15, rest 60–90 s\n• <b>Volume cap</b> — ≤25 working sets per session (abs & cardio don't count)\n• <b>Progression</b> — add weight only when <i>every</i> set reaches the top of the rep range with good form\n• <b>Tempo</b> — 2–3 s controlled eccentrics\n• <b>Cardio</b> — incline treadmill after every lift: incline 6+, 3.0–3.5 mph, 30 min\n• <b>Deload</b> — only if performance and recovery noticeably decline\n\nI enforce these automatically — rest timers, targets, and weight jumps all follow them.`;
+    return `Your training rules, as I have them:\n\n• <b>Compounds</b> — 3–4 × 8–10, rest 2 min\n• <b>Isolation</b> — 3 × 10–15, rest 60–90 s\n• <b>Volume cap</b> — ≤25 working sets per session (abs & cardio don't count)\n• <b>Progression</b> — add weight only when <i>every</i> set reaches the top of the rep range with good form\n• <b>Tempo</b> — 2–3 s controlled eccentrics\n• <b>Cardio</b> — treadmill after every lift: 25 min on push/pull days, 15 min on leg days, incline and speed your call\n• <b>Deload</b> — only if performance and recovery noticeably decline\n\nI enforce these automatically — rest timers, targets, and weight jumps all follow them.`;
   if(/(how many|how much).{0,15}steps|step goal|daily activity/.test(t))
-    return `Your daily activity goal is <b>10,000–12,000 steps</b>, plus the 30-min incline walk after every lift. On Sundays the walk <i>is</i> the workout: 8–12K steps easy.`;
+    return `Your daily activity goal is <b>10,000–12,000 steps</b>, plus the treadmill finisher after every lift (25 min push/pull, 15 min legs). On Sundays the walk <i>is</i> the workout: 8–12K steps easy.`;
   if(/progressive overload/.test(t))
     return `<b>Progressive overload</b> means the challenge has to keep rising for the muscle to keep adapting — a bit more weight, an extra rep, a cleaner range of motion. It's why I track every set.`;
   if(/hypertrophy|muscle grow|build muscle|gain muscle|get bigger|how.*muscle.*(grow|built)/.test(t))
@@ -2268,7 +2311,7 @@ function showObForm(edit){
       </div>
       <div class="ob-row">
         <div class="ob-field"><label>Coaching personality</label>
-          <select id="ob-persona">${Object.entries(PERSONAS).map(([k,p])=>`<option value="${k}" ${state.personality===k?'selected':''}>${p.e} ${p.t}</option>`).join('')}</select></div>
+          <select id="ob-persona">${Object.entries(PERSONAS).map(([k,p])=>`<option value="${k}" ${state.personality===k?'selected':''}>${p.t}</option>`).join('')}</select></div>
         <div class="ob-field"><label>Coach — male / female</label>
           <select id="ob-csex"><option value="m" ${state.spr.sex!=='f'?'selected':''}>Male</option><option value="f" ${state.spr.sex==='f'?'selected':''}>Female</option></select></div>
       </div>
@@ -2316,7 +2359,7 @@ function showObForm(edit){
     ghost.textContent = txt;                 /* reserves the bubble's final size up front */
     clearInterval(obTypeT);
     let i = 0; live.textContent = '';
-    obTypeT = setInterval(()=>{ live.textContent = txt.slice(0, ++i); if(i >= txt.length) clearInterval(obTypeT); }, 24);
+    obTypeT = setInterval(()=>{ live.textContent = txt.slice(0, ++i); if(i >= txt.length) clearInterval(obTypeT); }, 7);
   };
   const obPrev = ()=>{
     const p = d.querySelector('#ob-spr-prev'); if(p) p.innerHTML = sprWrap(SCENES.wave(themedSpr()));
@@ -2393,7 +2436,7 @@ function showObForm(edit){
       d.querySelector('#ob-go').textContent = '✓ Updated';
       updateHeader(); renderYou(); renderFuel(); renderProgress();
       addMsg(`Updated ✓ — you're <b>${state.user.name}</b>, I'm <b>${state.coachName}</b>. Everything re-tuned.`, 'bot');
-      setTimeout(()=>showFlow('root'), 900);
+      setTimeout(()=>showFlow('root'), 450);
       return;
     }
     if(!v('#ob-name')){ toast('Your name is required'); return; }
@@ -2453,7 +2496,7 @@ function finishOnboarding(){
   );
   updateHeader(); renderTrain(); renderFuel(); renderYou(); renderProgress();
   addMsg(`Profile created, ${state.user.name} — everything else (goals, split, preferences) I'll learn as we talk. Here are your daily health diagnostics and goals:`, 'bot');
-  setTimeout(showBriefing, 1200);
+  setTimeout(showBriefing, 400);
 }
 
 function handleOnboarding(text){
@@ -3909,9 +3952,13 @@ function retuneMacros(){
 function briefingText(){
   const r = state.recovery, m = state.macros;
   const sched = state.splitChosen ? ` <b>${PRESETS[SCHED_KEY].name}</b> is next in your rotation.` : ` No split is locked in yet — pick whatever feels right below.`;
+  /* v170: a brand-new profile gets two short lines, not a wall of N/As */
+  if(!state.hasWearable && !state.goalsKnown){
+    return `You're set up. Two quick things unlock the rest: pick your <b>journey</b> below so I can set calories and protein, and pick a <b>split</b> when you're ready to train. (A wearable is optional — connect one later and I'll adapt training to your recovery.)`;
+  }
   const vitals = state.hasWearable
     ? `You slept <b>${r.sleep}</b> and your HRV is up 6% — recovery looks strong at <b>${r.score}%</b>.`
-    : `Sleep, recovery and HRV read <b>N/A</b> — connect a wearable (Whoop, Apple Watch, Garmin, Oura) and I'll start adapting training to your recovery.`;
+    : `Sleep & recovery: not tracked (wearable optional).`;
   const weigh = (state.weighDays.includes(TODAY_NAME) && !state.weighedToday) ? ` It's also <b>weigh-in day</b> (${nextDayDate(TODAY_NAME, true)}) — hit the scale when you're ready.` : '';
   const adapt = !state.hasWearable ? '' :
     r.score < 60 ? ` Recovery is <b>low (${r.score}%)</b>, so I've already trimmed today's working weights ~10% — stimulus without digging the hole deeper.` :
@@ -4337,7 +4384,7 @@ function llmFoodText(text){
     const left = proteinLeft();
     addMsg(`${pick(flav().open)} Looked it up:\n\n${lines}\n\n<b>Meal total: ~${tot.cal} kcal · ${tot.p}g protein · ${tot.c}g carbs · ${tot.f}g fat</b> — logged as Meal ${state.meals.length}.\n\n${left>0?`${left}g protein to go.`:'Protein goal ✅.'}\n\n<span style="font-size:10px;color:var(--muted)">⚡ live AI estimate — vitamins & minerals updated too</span>`, 'bot');
     showInput();
-    setTimeout(()=>showFlow('root'), 1600);
+    setTimeout(()=>showFlow('root'), 450);
   }).catch(()=>{
     typing.remove();
     const foods = parseFoods(text);
@@ -4345,7 +4392,7 @@ function llmFoodText(text){
       const tot = logMeal(foods, text);
       addMsg(`Connection hiccup — logged from my built-in database instead: <b>~${tot.cal} kcal · ${tot.p}g protein · ${tot.c}g carbs · ${tot.f}g fat</b> (Meal ${state.meals.length}).`, 'bot');
       showInput();
-      setTimeout(()=>showFlow('root'), 1400);
+      setTimeout(()=>showFlow('root'), 450);
     } else {
       addMsg(`I couldn't read that one — try simple names with amounts, like <i>"2 eggs, bacon and a cup of rice"</i>.`, 'bot');
       showInput();
@@ -4377,7 +4424,7 @@ function llmRespond(userText, fallbackText){
   }).catch(()=>{
     typing.remove();
     addMsg(fallbackText, 'bot');
-    setTimeout(()=>showFlow('root'), 1400);
+    setTimeout(()=>showFlow('root'), 450);
   });
 }
 /* v112: while a side conversation is live, typed messages go straight to Claude —
@@ -4545,11 +4592,11 @@ function botRespond(text){
     if(!r.silent) addMsg(r.text, 'bot');
     if(r.brief) setTimeout(showBriefing, 450);
     if(r.flow) setTimeout(()=>showFlow(r.flow), 600);
-    if(r.goTab) setTimeout(()=>switchTab(r.goTab), 900);
+    if(r.goTab) setTimeout(()=>switchTab(r.goTab), 400);
     /* informational reply (not a question, nothing pending) → surface the daily options */
     if(!r.silent && !r.flow && !r.brief && !r.goTab && !r.noAuto && pendingIntent===null){
       const plain = (r.text||'').replace(/<[^>]+>/g,'').trim();
-      if(!/\?\s*$/.test(plain)) setTimeout(()=>showFlow('root'), 1400);
+      if(!/\?\s*$/.test(plain)) setTimeout(()=>showFlow('root'), 450);
     }
   }, 700 + Math.random()*500);
 }
@@ -4595,7 +4642,7 @@ function showBriefing(){
   d.className = 'briefing';
   const wa = state.hasWearable;
   d.innerHTML = `
-    <div class="b-head">📋 Daily Briefing · ${simDate().toLocaleString('en-US',{weekday:'short', month:'short', day:'numeric'})}</div>
+    <div class="b-head">${ic('clipboard',13)} Daily Briefing · ${simDate().toLocaleString('en-US',{weekday:'short', month:'short', day:'numeric'})}</div>
     <div class="b-stats">
       <div class="b-stat"><div class="v">${wa?r.sleep:'N/A'}</div><div class="l">Sleep</div></div>
       <div class="b-stat"><div class="v" style="color:${wa?'#3ecf96':'var(--muted)'}">${wa?r.score+'%':'N/A'}</div><div class="l">Recovery</div></div>
@@ -4608,7 +4655,7 @@ function showBriefing(){
     <p>${briefingText()}</p>`;
   chatEl.appendChild(d); scrollChat();
   if(!state.goalsKnown){ setTimeout(showGoalsChoice, 800); }
-  else setTimeout(()=>showFlow('root'), 700);
+  else setTimeout(()=>showFlow('root'), 450);
 }
 
 /* one-time journey choice — sets calories, protein, and weekly frequency */
@@ -4618,10 +4665,10 @@ function showGoalsChoice(){
   d.className = 'msg bot';
   d.innerHTML = `<span class="tag">${state.coachName} · ${flav().t}</span>So, just this once: <b>what's the journey?</b> This sets your calories and protein — training frequency comes later, when you pick your split.
     <div class="btn-panel">
-      <button class="opt-btn" data-goalpick="Muscle gain">💪 Gain muscle</button>
-      <button class="opt-btn" data-goalpick="Maintenance">⚖️ Maintain</button>
-      <button class="opt-btn" data-goalpick="Fat loss">🔥 Lose fat</button>
-      <button class="opt-btn" data-goalpick="Recomposition">🔄 Body recomposition</button>
+      <button class="opt-btn" data-goalpick="Muscle gain">${ic('dumbbell',14)} Gain muscle</button>
+      <button class="opt-btn" data-goalpick="Maintenance">${ic('scale',14)} Maintain</button>
+      <button class="opt-btn" data-goalpick="Fat loss">${ic('flame',14)} Lose fat</button>
+      <button class="opt-btn" data-goalpick="Recomposition">${ic('activity',14)} Body recomposition</button>
     </div>
     <div class="btn-panel" style="margin-top:8px">
       <button class="opt-btn learn" data-ginfo="Muscle gain">ⓘ About muscle gain</button>
@@ -4649,18 +4696,18 @@ function showGoalsChoice(){
     renderFuel(); renderYou(); updateHud();
     setTimeout(()=>{
       addMsg(`<b>${g}</b> it is. Your estimated maintenance is <b>~${maint.toLocaleString()} kcal/day</b> (from your ${facStr}), so:\n\n🍽 <b>~${state.macros.cal.t.toLocaleString()} kcal/day</b> ${g==='Muscle gain'?'(a lean ~300 kcal surplus)':g==='Fat loss'?'(a sustainable ~500 kcal deficit — about 1 lb/week)':g==='Recomposition'?'(maintenance calories — recomp is won with training quality and high protein)':'(maintenance)'}\n🍗 <b>${state.macros.protein.t}g protein/day</b> — ~1g per lb\n🏋️ <b>Training frequency</b> — I'll set that with you the moment you pick your split; calories re-tune when you do.\n\nEvery number adjusts as your weight and training change.`, 'bot');
-      setTimeout(()=>{ showFlow('root'); if(!state.tourDone) setTimeout(()=>startTour(0), 900); }, 1300);
+      setTimeout(()=>{ showFlow('root'); if(!state.tourDone) setTimeout(()=>startTour(0), 500); }, 500);
     }, 400);
   });
 }
 
 /* ============ v165: 60-second guided tour — how the app works ============ */
 const TOUR = [
-  {tab:'coach',    ic:'💬', t:'Coach',    d:'Everything starts in this chat. Tap the buttons (or just type) to pick workouts, log food, set race goals, or ask NAVI anything.'},
-  {tab:'train',    ic:'🏋️', t:'Train',    d:'Your live session lives here — start sets, adjust weights, end the workout. The calendar up top is your history: tap any past day to review it or log a missed workout.'},
-  {tab:'fuel',     ic:'🍗', t:'Fuel',     d:'Calories, protein and water. Log meals in the Coach chat and watch these targets fill in real time.'},
-  {tab:'progress', ic:'📈', t:'Progress', d:'Strength charts, PRs, medals, race projections. Every number in here comes from workouts you actually logged — you vs. you.'},
-  {tab:'you',      ic:'🧍', t:'You',      d:'Your profile, coach personality and looks, training blocks, and data controls. You can replay this tour from here any time.'},
+  {tab:'coach',    ic:ic('chat',24), t:'Coach',    d:'Everything starts in this chat. Tap the buttons (or just type) to pick workouts, log food, set race goals, or ask NAVI anything.'},
+  {tab:'train',    ic:ic('dumbbell',24), t:'Train',    d:'Your live session lives here — start sets, adjust weights, end the workout. The calendar up top is your history: tap any past day to review it or log a missed workout.'},
+  {tab:'fuel',     ic:ic('utensils',24), t:'Fuel',     d:'Calories, protein and water. Log meals in the Coach chat and watch these targets fill in real time.'},
+  {tab:'progress', ic:ic('chart',24), t:'Progress', d:'Strength charts, PRs, medals, race projections. Every number in here comes from workouts you actually logged — you vs. you.'},
+  {tab:'you',      ic:ic('user',24), t:'You',      d:'Your profile, coach personality and looks, training blocks, and data controls. You can replay this tour from here any time.'},
 ];
 function startTour(step){
   const old = $('#tour-pop'); if(old) old.remove();
@@ -4678,7 +4725,7 @@ function startTour(step){
   ov.innerHTML = `
     <div class="card" style="width:100%;background:var(--surface-2);border:1.5px solid var(--accent);margin:0;box-shadow:0 12px 34px rgba(0,0,0,.45);pointer-events:auto">
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
-        <span style="font-size:24px">${s.ic}</span>
+        <span style="color:var(--accent)">${s.ic}</span>
         <b style="font-size:15px">${s.t}</b>
         <span style="margin-left:auto;font-size:11px;color:var(--muted)">${step+1} / ${TOUR.length}</span>
       </div>
@@ -4697,6 +4744,7 @@ function startTour(step){
    Tabs
    ============================================================ */
 function switchTab(tab){
+  const tt = $('#toast'); if(tt) tt.classList.remove('on');   /* v169: stale toasts don't follow you */
   if(tab === 'progress' && state.tab !== 'progress'){ advanceLineup(); renderProgress(); }   /* v111: new puller each visit */
   state.tab = tab;
   $$('nav button').forEach(b=>{ b.classList.toggle('active', b.dataset.tab===tab); b.setAttribute('aria-current', b.dataset.tab===tab ? 'page' : 'false'); });
@@ -4759,7 +4807,7 @@ function startRest(sec=90){
   const ov = $('#rest-overlay');
   ov.classList.add('on'); ov.classList.remove('go');
   state.resting = true; renderSprite();
-  $('#ro-label').textContent = `COOLDOWN · ${sec>=60 ? Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0') : sec+'s'}`;
+  $('#ro-label').textContent = `REST · ${sec>=60 ? Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0') : sec+'s'}`;
   $('#ro-count').textContent = sec;
 
   /* deadline-anchored: the countdown tracks real time even off-app or locked */
@@ -5003,7 +5051,7 @@ function finishWorkoutSummary(){
   $('#sum-list').innerHTML = rows.map(r=>`
     <div class="sum-row"><span>${r.n}</span><span class="${r.delta===null?'na':r.delta>0?'up':r.delta<0?'dn':'na'}">${r.delta===null?'N/A — first time':(r.delta>0?'+':'')+r.delta+'% weight'}</span></div>`).join('')
     + `<div class="sum-row"><span>Sets completed</span><span class="up">${doneSets} / ${totSets}</span></div>
-       <div class="sum-row"><span>Calories burned (session est.)</span><span style="color:#eb6834;font-weight:700">🔥 ~${state.exercises.flatMap(e=>e.done.filter(Boolean).map(d=>d.cal||0)).reduce((a,b)=>a+b,0)} kcal</span></div>
+       <div class="sum-row"><span>Calories burned (session est.)</span><span style="color:#eb6834;font-weight:700">${ic('flame',12)} ~${state.exercises.flatMap(e=>e.done.filter(Boolean).map(d=>d.cal||0)).reduce((a,b)=>a+b,0)} kcal</span></div>
        <div class="sum-row"><span>Peak heart rate</span><span style="color:#e66767;font-weight:700">${maxHr||'—'} bpm</span></div>`;
   openSummary();
   pendingSummaryMsg = `Workout complete: <b>${state.sessionName}</b> — ${mins} min · avg ♥ ${avgHr||'—'} · ${overall===null?'first time on this split, baseline set':(overall>=0?'up ':'down ')+Math.abs(overall)+'% on load vs last time'}. Saved to your training calendar; protein window is open — you're at ${state.macros.protein.v}g of ${state.macros.protein.t}g.`;
@@ -5076,7 +5124,7 @@ $('#sum-close') && ($('#sum-close').onclick = ()=>{
     if(pendingSummaryMsg){ addMsg(pendingSummaryMsg, 'bot'); pendingSummaryMsg = null; }
     const pLeft = proteinLeft(), cLeft = calLeft();
     addMsg(`Now the other half of the work: <b>refuel</b>. 🍗 You're at <b>${state.macros.protein.v}g of ${state.macros.protein.t}g protein</b> with ${cLeft.toLocaleString()} kcal left today.\n\nMy pick right now: ${pLeft>50?"the Chicken & Rice Power Bowl on your Fuel tab — ~55g protein in one sitting":pLeft>20?"the Greek Yogurt Protein Bowl recipe (~35g) covers most of the gap":"something light — you're basically at target"}. The <b>Fuel tab</b> has all three recipes with links.`, 'bot');
-    setTimeout(()=>showFlow('root'), 1100);
+    setTimeout(()=>showFlow('root'), 450);
   }, 700);
 });
 
@@ -5168,6 +5216,46 @@ function wireDatePick(el){
   };
   const bt = el.querySelector('#tcal-today');
   if(bt) bt.onclick = ()=>{ state.trainDate = 'Today'; state.trainCalOpen = false; renderTrain(); };
+  /* v169: change today's workout right here — no trip through the chat */
+  const sw = el.querySelector('#tswap');
+  if(sw) sw.onclick = ()=>{
+    const old = $('#swap-pop'); if(old) old.remove();
+    const logged = state.exercises.some(e=>e.done && e.done.filter(Boolean).length) && !state.sessRecorded;
+    const group = (lab, keys)=>`<div style="font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">${lab}</div>`
+      + keys.map(k=>`<button class="opt-btn" data-swday="${k}" style="width:100%;max-width:none;flex:none;margin-bottom:6px;height:auto;padding:10px;${k===SCHED_KEY?'border-color:var(--accent)':''}">${PRESETS[k].name}${k===SCHED_KEY?' · next in rotation':''}</button>`).join('');
+    const ov = document.createElement('div');
+    ov.id = 'swap-pop';
+    ov.style.cssText = 'position:absolute;inset:0;z-index:72;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:22px';
+    ov.innerHTML = `
+      <div class="card" style="width:100%;max-height:82%;overflow-y:auto;background:var(--surface-2);border:1px solid var(--hairline);margin:0">
+        <h5 style="font-size:15px;font-weight:800;margin-bottom:2px">Change today's workout</h5>
+        ${logged ? `<p style="font-size:12px;color:var(--critical);margin-top:4px">You have logged sets — switching discards them. Tap a workout twice to confirm.</p>` : ''}
+        ${group('Push / Pull / Legs', ROTATIONS.ppl)}
+        ${group('Full Body', ROTATIONS.fb)}
+        ${group('Bro Split', ROTATIONS.bro)}
+        <div style="font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">Custom</div>
+        <button class="opt-btn" id="sw-custom" style="width:100%;max-width:none;flex:none;height:auto;padding:10px">${ic('wrench',13)} Build a Custom Routine in Chat</button>
+        <button class="ob-submit" id="sw-close" style="width:100%;margin-top:10px;background:var(--surface-3)">Cancel</button>
+      </div>`;
+    $('#phone').appendChild(ov);
+    ov.onclick = e => { if(e.target === ov) ov.remove(); };
+    ov.querySelector('#sw-close').onclick = ()=> ov.remove();
+    ov.querySelector('#sw-custom').onclick = ()=>{ ov.remove(); switchTab('coach'); showFlow('wl', true); };
+    ov.querySelectorAll('[data-swday]').forEach(b=> b.onclick = ()=>{
+      if(logged && b.dataset.armed !== '1'){
+        ov.querySelectorAll('[data-swday]').forEach(x=>{ x.dataset.armed=''; });
+        b.dataset.armed = '1';
+        b.textContent = '⚠ Tap again — logged sets will be discarded';
+        return;
+      }
+      const k = b.dataset.swday;
+      ov.remove();
+      applyPreset(k);
+      state.planReady = true;
+      renderTrain();
+      toast(`✓ Loaded ${PRESETS[k].name}`);
+    });
+  };
   const cp = el.querySelector('#tcal-prev'), cn = el.querySelector('#tcal-next');
   if(cp) cp.onclick = ()=>{ state.trainCalOffset--; renderTrain(); };
   if(cn) cn.onclick = ()=>{ if(state.trainCalOffset<0){ state.trainCalOffset++; renderTrain(); } };
@@ -5317,7 +5405,7 @@ function maybeBlockReport(){
   ov.style.cssText = 'position:absolute;inset:0;z-index:74;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:24px';
   ov.innerHTML = `
     <div class="card" style="width:100%;background:var(--surface-2);border:1px solid var(--hairline);margin:0">
-      <div style="text-align:center;font-size:40px">${grade==='A'?'🏆':grade==='B'?'🥈':grade==='C'?'📈':'🧾'}</div>
+      <div style="text-align:center;color:${grade==='A'||grade==='B'?'var(--gold)':'var(--accent)'}">${grade==='A'||grade==='B'?ic('trophy',36):ic('chart',36)}</div>
       <h5 style="text-align:center;font-size:17px;font-weight:800;margin:6px 0 2px">Block Report Card</h5>
       <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:12px">${b.weeks} weeks · ${esc(base.goal)}</p>
       <div style="text-align:center;font-size:52px;font-weight:900;color:${grade==='A'||grade==='B'?'var(--good)':grade==='C'?'#e8c14b':'var(--critical)'};margin-bottom:10px">${grade}</div>
@@ -5373,7 +5461,7 @@ function showGrowthPopup(e, lastW){
   ov.style.cssText = 'position:absolute;inset:0;z-index:72;background:rgba(0,0,0,.66);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:26px';
   ov.innerHTML = `
     <div class="card" style="width:100%;background:var(--surface-2);border:1px solid var(--hairline);margin:0;text-align:center">
-      <div style="font-size:30px;margin-bottom:4px">📈</div>
+      <div style="color:var(--accent);margin-bottom:4px">${ic('chart',28)}</div>
       <h5 style="font-size:15px;font-weight:800;margin-bottom:6px">Last session: ${load(lastW)} on ${esc(e.n)}</h5>
       <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:14px">You're at ${load(e.target.w)} — matching or beating last time is what drives growth. Want to load ${load(bump)} and trim to ${newReps} reps? Fewer clean reps at a heavier weight is a classic hypertrophy trade.</p>
       <button class="ob-submit" id="gp-bump" style="width:100%;margin-bottom:8px">⬆ Go ${load(bump)} × ${newReps} reps</button>
@@ -5399,8 +5487,9 @@ function renderTrain(){
   const el = $('#screen-train');
   const dateBar = `
     <div class="date-row">
-      <button class="f-chip ${state.trainDate!=='Today'?'sel':''}" id="tcal-toggle" style="flex:1">📅 ${state.trainDate==='Today' ? `Today · ${simDate().toLocaleDateString('en-US',{month:'short', day:'numeric'})}` : state.trainDate} ${state.trainCalOpen?'▴':'▾'}</button>
+      <button class="f-chip ${state.trainDate!=='Today'?'sel':''}" id="tcal-toggle" style="flex:1">${ic('calendar',13)} ${state.trainDate==='Today' ? `Today · ${simDate().toLocaleDateString('en-US',{month:'short', day:'numeric'})}` : state.trainDate} ${state.trainCalOpen?'▴':'▾'}</button>
       ${state.trainDate!=='Today'?`<button class="f-chip" id="tcal-today" style="flex:none">↩ Today</button>`:''}
+      ${state.trainDate==='Today' && state.planReady && !(state.cardio&&state.cardio.on) ? `<button class="f-chip" id="tswap" style="flex:none">⇄ Change</button>` : ''}
     </div>
     ${state.trainCalOpen ? trainCalHTML() : ''}`;
 
@@ -5409,8 +5498,8 @@ function renderTrain(){
     <div class="section-label">Log a workout · ${state.trainDate}</div>
     <div class="card">
       <div class="seg" style="margin-bottom:10px">
-        <button class="${bfType==='lift'?'sel':''}" data-bftype="lift">🏋️ Weightlifting</button>
-        <button class="${bfType==='cardio'?'sel':''}" data-bftype="cardio">🏃 Cardio</button>
+        <button class="${bfType==='lift'?'sel':''}" data-bftype="lift">${ic('dumbbell',14)} Weightlifting</button>
+        <button class="${bfType==='cardio'?'sel':''}" data-bftype="cardio">${ic('activity',14)} Cardio</button>
       </div>
       ${bfType==='lift' ? `
       <label class="ep-lab">Which day was it?</label>
@@ -5438,7 +5527,7 @@ function renderTrain(){
         <input class="lb-f" data-bfex="r:${xi}" inputmode="numeric" placeholder="reps" value="${x.r}" style="width:42px">
         <button type="button" class="adj-btn" data-bfexdel="${xi}" style="flex:none">✕</button>
       </div>`).join('')}
-      <button type="button" class="see-all" id="bf-addex" style="margin:0 0 4px">➕ Add exercise (weight × sets × reps)</button>
+      <button type="button" class="see-all" id="bf-addex" style="margin:0 0 4px">${ic('plus',12)} Add exercise (weight × sets × reps)</button>
       <label class="ep-lab" style="margin-top:8px;display:block">Note (optional)</label>
       <input id="bf-note" class="lb-search" style="margin:0" placeholder="How did it go?">` : `
       <label class="ep-lab">Activity</label>
@@ -5546,11 +5635,11 @@ function renderTrain(){
     el.innerHTML = dateBar + (h && h.rest
       ? `<div class="card empty-state"><div class="e-ic">😴</div><h4>Sunday Recovery</h4><p>No lifting — by design. Rest days are when the training sinks in.</p></div>`
       : !h
-      ? `<div class="card empty-state"><div class="e-ic">📅</div><h4>${state.trainDate}</h4><p>No session logged on this date. Forgot to log one? Add it now — lifting, cardio, or both.</p>${bfOpen?'':'<button class="opt-btn begin" id="bf-open" style="margin-top:10px;display:inline-block;width:auto;max-width:none;flex:none;padding:12px 24px">➕ Log workout for the day</button>'}</div>` + (bfOpen ? bfForm() : '')
+      ? `<div class="card empty-state"><div class="e-ic">📅</div><h4>${state.trainDate}</h4><p>No session logged on this date. Forgot to log one? Add it now — lifting, cardio, or both.</p>${bfOpen?'':`<button class="opt-btn begin" id="bf-open" style="margin-top:10px;display:inline-block;width:auto;max-width:none;flex:none;padding:12px 24px">${ic('plus',13)} Log workout for the day</button>`}</div>` + (bfOpen ? bfForm() : '')
       : `
       <div class="section-label">${state.trainDate} · ${h.name} · completed${h.time?` · ${h.time}`:''}</div>
       ${h.rate || h.note ? `<div class="card" style="font-size:13px">${h.rate?`<b style="color:${['','#3ecf96','#e8c14b','#e66767'][h.rate]}">${'★'.repeat(h.rate)}${'☆'.repeat(3-h.rate)}</b> <b>${['','Easy day','Solid work','Max effort'][h.rate]}</b>`:''}${h.note?`<div style="margin-top:${h.rate?'6px':'0'};color:var(--muted);font-size:13px;line-height:1.55">📝 ${h.note}</div>`:''}</div>` : ''}
-      ${h.watch?`<div class="card" style="display:flex;gap:14px;align-items:center;font-size:13px;font-weight:600"><span>⌚ Watch session data</span>${h.watch.kcal?`<span style="color:#eb6834">🔥 ${h.watch.kcal} kcal</span>`:''}${h.watch.avg?`<span style="color:#e66767">♥ avg ${h.watch.avg}</span>`:''}${h.watch.max?`<span style="color:#e66767">peak ${h.watch.max}</span>`:''}${h.watch.dur?`<span style="color:var(--muted)">${h.watch.dur} min</span>`:''}</div>`:''}
+      ${h.watch?`<div class="card" style="display:flex;gap:14px;align-items:center;font-size:13px;font-weight:600"><span>Watch session data</span>${h.watch.kcal?`<span style="color:#eb6834">${ic('flame',12)} ${h.watch.kcal} kcal</span>`:''}${h.watch.avg?`<span style="color:#e66767">${ic('heart',12)} avg ${h.watch.avg}</span>`:''}${h.watch.max?`<span style="color:#e66767">peak ${h.watch.max}</span>`:''}${h.watch.dur?`<span style="color:var(--muted)">${h.watch.dur} min</span>`:''}</div>`:''}
       ${multi?`<div class="date-row" style="margin-bottom:10px">${hRaw.sessions.map((s,si)=>`<button class="f-chip ${si===Math.min(state.trainSessIdx||0, hRaw.sessions.length-1)?'sel':''}" data-sesspick="${si}" style="flex:1">${si+1}. ${s.name.split(' · ')[0]}${s.time?` · ${s.time}`:''}</button>`).join('')}</div>`:''}
       ${h.ex.map((e,xi)=>`
         <div class="card exercise complete">
@@ -5559,7 +5648,7 @@ function renderTrain(){
             ${e.sets.map(s=>`<button class="set-btn done"><span class="chk">✓</span> ${s}</button>`).join('')}
           </div>
         </div>`).join('')}
-      ${bfOpen ? bfForm() : `<button class="see-all" id="bf-open" style="margin-top:2px">➕ Log another workout to this day</button>`}
+      ${bfOpen ? bfForm() : `<button class="see-all" id="bf-open" style="margin-top:2px">${ic('plus',12)} Log another workout to this day</button>`}
       <div style="height:56px"></div>`);
     el.querySelectorAll('[data-sesspick]').forEach(b=> b.onclick = ()=>{ state.trainSessIdx = +b.dataset.sesspick; renderTrain(); });
     wireBf();
@@ -5592,7 +5681,7 @@ function renderTrain(){
         <div class="c-timer" id="ct-timer">${(()=>{const s=c.mode==='down'?Math.max(0,c.dur*60-c.sec):c.sec;return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;})()}</div>
         <div style="font-size:10px;font-weight:700;letter-spacing:.5px;color:var(--muted);margin-top:-4px;margin-bottom:4px">${c.mode==='down'?'COUNTING DOWN':'OPEN TIMER'}</div>
         ${c.gps?`<div class="c-gps" id="ct-gps">${c.dist.toFixed(2)} km · —/km</div><div class="c-splits" id="ct-splits">${c.splits.map((sp,i)=>`<span>Km ${i+1} — ${fmtPace(sp)}</span>`).join('')}</div>`:''}
-        <div style="font-size:13px;font-weight:700;color:#eb6834;margin:2px 0 6px" id="ct-cal">🔥 ~${Math.round(c.cal)} kcal est.</div>
+        <div style="font-size:13px;font-weight:700;color:#eb6834;margin:2px 0 6px" id="ct-cal">${ic('flame',12)} ~${Math.round(c.cal)} kcal est.</div>
         <div class="c-sub">${cardioTargetStr(c.cfg, c.vals, c.mode)}</div>
         <div class="ctl-row" style="justify-content:center;margin-bottom:6px;flex-wrap:wrap;gap:10px">
           ${c.cfg.filter(cc=>!(cc.k==='dur' && c.mode==='up')).map(cc=>`
@@ -5655,9 +5744,9 @@ function renderTrain(){
           const avg = hrs.length? Math.round(hrs.reduce((a,b)=>a+b,0)/hrs.length) : '—';
           const mx = hrs.length? Math.max(...hrs) : '—';
           const burned = state.exercises.flatMap(ex=>ex.done.filter(Boolean).map(d=>d.cal||0)).reduce((a,b)=>a+b,0);
-          return `<div style="margin-left:auto;font-size:12px;color:var(--ink-2);text-align:right;line-height:1.5;font-weight:600">♥ avg <b style="color:#e66767">${avg}</b> · max <b style="color:#e66767">${mx}</b><br>🔥 <b style="color:#eb6834">~${burned}</b> kcal est. <span style="font-weight:500;color:var(--muted)">(wearable)</span></div>`; })()}
+          return `<div style="margin-left:auto;font-size:12px;color:var(--ink-2);text-align:right;line-height:1.5;font-weight:600">${ic('heart',12)} avg <b style="color:#e66767">${avg}</b> · max <b style="color:#e66767">${mx}</b><br>${ic('flame',12)} <b style="color:#eb6834">~${burned}</b> kcal est. <span style="font-weight:500;color:var(--muted)">(wearable)</span></div>`; })()}
       </div>
-      <p style="font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px">📋 ${RULES}</p>
+      <p style="font-size:12px;color:var(--muted);line-height:1.55;margin-top:10px">${ic('clipboard',13)} ${RULES}</p>
     </div>
     <div class="section-label">Today's workouts · start any of them, in any order</div>
     ${(()=>{ const exCard = (e,i)=>{
@@ -5668,7 +5757,7 @@ function renderTrain(){
       <div class="card exercise ${complete?'complete':(state.activeSet&&state.activeSet.i===i)?'active':''}">
         <div class="ex-top">
           <div class="ex-name">${e.n}${complete?'<span class="done-flag">✓ DONE</span>':''}${!e.seg&&e.done.some(s=>s&&s.w>parseFloat(e.last))?'<span class="pr-flag">PR</span>':''}
-            ${e.note?`<span class="sub-note">🧠 ${e.note}</span>`:''}
+            ${e.note?`<span class="sub-note">${ic('spark',11)} ${e.note}</span>`:''}
           </div>
           ${(e.seg&&!e.cardioSeg)||complete?'':`<button class="swap" data-swap="${i}">⇄ Swap</button>`}<button class="swap" data-removeex="${i}" title="Remove from today's session" style="margin-left:6px">✕</button>
         </div>
@@ -5695,14 +5784,14 @@ function renderTrain(){
           ${typeof e.target.w==='number'?`<span class="ctl"><span>Weight</span><button class="adj-btn" data-wdn="${i}">−</button><input class="lb-f" data-wval="${i}" inputmode="decimal" value="${state.units==='kg' ? +(e.target.w*LB2KG).toFixed(1) : e.target.w}"><button class="adj-btn" data-wup="${i}">＋</button><span style="font-size:11px;color:var(--muted)">${state.units==='kg'?'kg':'lb'}</span></span>`:''}
           <span class="ctl"><span>Sets</span><button class="adj-btn" data-setsdn="${i}">−</button><input class="lb-f" data-setsval="${i}" inputmode="numeric" value="${e.sets}"><button class="adj-btn" data-setsup="${i}">＋</button><span></span></span>
           <span class="ctl"><span>Reps</span><button class="adj-btn" data-repsdn="${i}">−</button><input class="lb-f" data-repsval="${i}" inputmode="numeric" value="${repTop(e)}"><button class="adj-btn" data-repsup="${i}">＋</button><span></span></span>
-          <span class="ctl"><span>Rest</span><button class="adj-btn" data-restdn="${i}">−</button><input class="lb-f" data-restval="${i}" inputmode="numeric" value="${e.restSec || (e.comp?120:75)}"><button class="adj-btn" data-restup="${i}">＋</button><span style="font-size:11px;color:var(--muted)">s</span></span>
+          <span class="ctl"><span>Rest</span><button class="adj-btn" data-restdn="${i}">−</button><input class="lb-f" data-restval="${i}" inputmode="numeric" value="${e.restSec || (e.comp?120:60)}"><button class="adj-btn" data-restup="${i}">＋</button><span style="font-size:11px;color:var(--muted)">s</span></span>
         </div>`:''}
         ${(()=>{
           /* v165: one layout rule — done lines are plain, and the action row is
              ALWAYS horizontal: [▶ Start next set][↩ Undo last set] side by side */
           const lastDone = (()=>{ let L = -1; e.done.forEach((d,k)=>{ if(d) L = k; }); return L; })();
           const undoBox = (!complete && !state.activeSet && lastDone >= 0)
-            ? `<button class="set-undo-box" data-undoset="${i}:${lastDone}">↩ Undo set ${lastDone+1}</button>` : '';
+            ? `<button class="set-undo-box" data-undoset="${i}:${lastDone}">${ic('undo',12)} Undo set ${lastDone+1}</button>` : '';
           let usedUndo = false;
           const rows = Array.from({length:e.sets},(_,s)=>{
             const d = e.done[s];
@@ -5710,16 +5799,16 @@ function renderTrain(){
               ? `<div class="set-line done">✓ Complete${d.hr?`<span class="hr">♥ ${d.hr}</span>`:''}</div>`
               : `<div class="set-line done" data-adj="${i}:${s}" title="Tap to adjust">✓ Set ${s+1} — ${load(d.w)} × ${d.r} ✎${d.hr?`<span class="hr">♥ ${d.hr} max</span>`:''}</div>`;
             if(state.activeSet && state.activeSet.i===i && state.activeSet.s===s)
-              return `<div class="set-actions"><button class="set-go end" data-endset="${i}:${s}">■ End set${e.seg?'':' '+(s+1)} — recording ♥</button><button class="set-undo-box" data-undostart="${i}">↩ Cancel set</button></div>`;
+              return `<div class="set-actions"><button class="set-go end" data-endset="${i}:${s}">${ic('stop',13)} End set${e.seg?'':' '+(s+1)} — recording ♥</button><button class="set-undo-box" data-undostart="${i}">${ic('undo',12)} Cancel set</button></div>`;
             /* the next startable set is the FIRST open slot */
             const nextIdx = Array.from({length: e.sets}, (_, k) => k).find(k => !e.done[k]);
             const isNext = isActive && s===nextIdx && !state.activeSet;
             if(isNext){
               if(e.cardioSeg) return state.exercises.some(x=>!x.cardioSeg && !x.completed)
-                ? `<div class="set-line">🔒 Unlocks after your last lift — finish the session first</div>`
-                : `<button class="set-go" data-startset="${i}:${s}">▶ Start cardio session</button><button class="set-undo" data-skipseg="${i}">Skip cardio — wrap up the session</button>`;
+                ? `<div class="set-line">${ic('lock',12)} Unlocks after your last lift — finish the session first</div>`
+                : `<button class="set-go" data-startset="${i}:${s}">${ic('play',13)} Start cardio session</button><button class="set-undo" data-skipseg="${i}">Skip cardio — wrap up the session</button>`;
               usedUndo = true;
-              return `<div class="set-actions"><button class="set-go" data-startset="${i}:${s}">▶ Start set${e.seg?'':' '+(s+1)}${e.seg?'':` — ${load(e.target.w)} × ${e.target.r}`}</button>${undoBox}</div>`;
+              return `<div class="set-actions"><button class="set-go" data-startset="${i}:${s}">${ic('play',13)} Start set${e.seg?'':' '+(s+1)}${e.seg?'':` — ${load(e.target.w)} × ${e.target.r}`}</button>${undoBox}</div>`;
             }
             return e.seg
               ? `<div class="set-line">Queued</div>`
@@ -5727,7 +5816,7 @@ function renderTrain(){
           }).join('');
           /* every set done → undo rides beside the End-workout button */
           const tail = isActive && allDone && !complete
-            ? `<div class="set-actions"><button class="endwork" data-endwork="${i}">🏁 End workout — next one up</button>${usedUndo?'':undoBox}</div>`
+            ? `<div class="set-actions"><button class="endwork" data-endwork="${i}">${ic('flag',14)} End workout — next one up</button>${usedUndo?'':undoBox}</div>`
             : (!usedUndo && undoBox && !complete ? `<div class="set-actions">${undoBox}</div>` : '');
           return rows + tail;
         })()}
@@ -5769,10 +5858,10 @@ function renderTrain(){
         if(!grp){ grp = {g, idx:[]}; groups.push(grp); }
         grp.idx.push(i);
       });
-      const emo = g => g==='Cardio' ? '🏃' : (typeof MG_ICON!=='undefined' && MG_ICON[g]) || '🏋️';
+      const emo = g => g==='Cardio' ? ic('activity',13) : ic('dumbbell',13);   /* v169: standardized icons */
       return groups.map(gr=>`<div class="mg-head">${emo(gr.g)} ${gr.g}</div>` + gr.idx.map(i=>exCard(state.exercises[i], i)).join('')).join('');
     })()}
-    <button class="see-all" id="add-ex-btn" style="margin-top:4px">${state.addExOpen?'▴ Never mind':'➕ Add non-session workout'}</button>
+    <button class="see-all" id="add-ex-btn" style="margin-top:4px">${state.addExOpen?'▴ Never mind':`${ic('plus',12)} Add non-session workout`}</button>
     ${state.addExOpen ? `
     <div class="card" id="add-ex-card" style="margin-top:10px">
       <h3>Add a non-session workout</h3>
@@ -5822,7 +5911,7 @@ function renderTrain(){
     const isPR = typeof e.target.w==='number' && e.target.w > parseFloat(e.last);
     renderTrain();
     renderFuel();
-    if(e.done.filter(Boolean).length < e.sets) startRest(e.restSec || (e.comp?120:75));   // custom, else 2 min compound / 75 s isolation
+    if(e.done.filter(Boolean).length < e.sets) startRest(e.restSec || (e.comp?120:60));   // custom, else 2 min compound / 75 s isolation
     if(isPR && s===0){ celebratePR(e, e.target.w); }
     else toast(`Set ${s+1}: ${load(e.target.w)} × ${top}${hr?` · ♥ ${hr}`:''} — tap the row to adjust`);
     checkProgression(e);
@@ -5984,8 +6073,8 @@ function renderTrain(){
     if(!isNaN(v)) e.restSec = Math.min(600, Math.max(15, Math.round(v/5)*5));
     renderTrain();
   });
-  el.querySelectorAll('[data-restdn]').forEach(b=> b.onclick = ()=>{ const e=state.exercises[+b.dataset.restdn]; e.restSec = Math.max(15, (e.restSec || (e.comp?120:75)) - 15); renderTrain(); });
-  el.querySelectorAll('[data-restup]').forEach(b=> b.onclick = ()=>{ const e=state.exercises[+b.dataset.restup]; e.restSec = Math.min(300, (e.restSec || (e.comp?120:75)) + 15); renderTrain(); });
+  el.querySelectorAll('[data-restdn]').forEach(b=> b.onclick = ()=>{ const e=state.exercises[+b.dataset.restdn]; e.restSec = Math.max(15, (e.restSec || (e.comp?120:60)) - 15); renderTrain(); });
+  el.querySelectorAll('[data-restup]').forEach(b=> b.onclick = ()=>{ const e=state.exercises[+b.dataset.restup]; e.restSec = Math.min(300, (e.restSec || (e.comp?120:60)) + 15); renderTrain(); });
   el.querySelectorAll('[data-setsdn]').forEach(b=> b.onclick = ()=>{ const e=state.exercises[+b.dataset.setsdn]; e.sets = Math.max(Math.max(1, e.done.length), e.sets-1); renderTrain(); });
   el.querySelectorAll('[data-setsup]').forEach(b=> b.onclick = ()=>{ const e=state.exercises[+b.dataset.setsup]; e.sets = Math.min(8, e.sets+1); renderTrain(); });
   el.querySelectorAll('[data-repsdn]').forEach(b=> b.onclick = ()=>{ const e=state.exercises[+b.dataset.repsdn]; e.target.r = Math.max(1, repTop(e)-1); renderTrain(); });
@@ -6214,7 +6303,7 @@ function renderFuel(){
   $('#screen-fuel').innerHTML = `
     <div class="section-label">Energy balance</div>
     <div class="card" style="display:flex;align-items:center;gap:12px">
-      <div class="ic num" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(235,104,52,.15);color:#eb6834;font-size:16px">🔥</div>
+      <div class="ic num" style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(235,104,52,.15);color:#eb6834">${ic('flame',16)}</div>
       <div style="flex:1"><div class="m-name" style="font-size:14px;font-weight:600">Calories burned today <span style="font-size:10px;color:var(--muted);font-weight:600">EST.</span></div><div style="font-size:11px;color:var(--muted)">session-level estimate from your wearable</div></div>
       <div style="text-align:right"><b style="font-size:17px;color:#eb6834">~${state.burned}</b> <span style="font-size:11px;color:var(--muted)">kcal</span>
         <div style="font-size:11px;color:var(--muted)">net today: ~${(m.cal.v - state.burned).toLocaleString()} kcal</div></div>
@@ -6254,7 +6343,7 @@ function renderFuel(){
     <div class="section-label">Meals · just tell ${state.coachName} what you ate</div>
     <div class="card">
       ${(()=>{
-        if(!state.meals.length) return `<div style="text-align:center;padding:10px 0 6px">${emptySprite('cook',92)}<p style="font-size:13px;color:var(--muted);margin-top:4px">No meals logged yet — tell ${state.coachName} what you ate.</p></div>`;
+        if(!state.meals.length) return `<div style="text-align:center;padding:10px 0 6px">${emptySprite('cook',92)}<p style="font-size:13px;color:var(--muted);margin-top:4px">No meals logged yet.</p><button class="opt-btn begin" id="fuel-logmeal" style="display:inline-block;width:auto;max-width:none;flex:none;margin-top:10px;padding:10px 22px">${ic('utensils',13)} Log a meal</button></div>`;
         state.mealIdx = Math.min(state.mealIdx, state.meals.length-1);
         const mi = state.mealIdx, ml = state.meals[mi];
         return `
@@ -6274,10 +6363,10 @@ function renderFuel(){
           <button class="p-arrow" id="meal-next" ${mi>=state.meals.length-1?'disabled style="opacity:.3"':''}>›</button>
         </div>`;
       })()}
-      <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5">No logging buttons here — everything flows in from your conversation with ${state.coachName}.</p>
+      <p style="font-size:12px;color:var(--muted);margin-top:12px;line-height:1.5">Log meals by talking to ${state.coachName} — plain words like "2 eggs and a cup of rice" are enough.</p>
     </div>
     <div class="card" style="display:flex;align-items:center;gap:12px">
-      <div style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(57,135,229,.15);font-size:16px;flex:none">💧</div>
+      <div style="width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(57,135,229,.15);color:var(--accent);flex:none">${ic('droplet',16)}</div>
       <div style="flex:1;min-width:0"><div class="m-name" style="font-size:14px;font-weight:600">Water</div>
         <div class="track" style="margin-top:6px;background:rgba(57,135,229,.15)"><div class="fill" style="width:${Math.min(100, state.water/state.waterTarget*100)}%;background:var(--accent)"></div></div>
       </div>
@@ -6289,16 +6378,16 @@ function renderFuel(){
       </div>
     </div>
     <div class="card suggest">
-      <h3>🧠 ${state.coachName}'s read</h3>
+      <h3>${ic('spark',13)} ${state.coachName}'s read</h3>
       ${state.goalsKnown
         ? `<p>You're <b>${proteinLeft()}g short on your protein goal</b> with ${calLeft().toLocaleString()} kcal left today. Cook once, hit the target — flip through tonight's picks:</p>`
         : `<p>Targets read <b>N/A</b> until you pick your journey with ${state.coachName} on the Coach tab — calories and protein lock in the moment you do. Meanwhile, browse tonight's picks:</p>`}
       <div style="display:flex;gap:8px;margin-bottom:10px">
         <select id="cuisine-pick" class="str-select" style="flex:1;max-width:none;min-width:0">
-          ${['Any','American','Mexican','Italian','Japanese','Chinese','Vietnamese','Thai','Korean','Middle Eastern','Indian','Mediterranean'].map(cz=>`<option value="${cz}" ${state.cuisine===cz?'selected':''}>${cz==='Any'?'\ud83c\udf0d Any cuisine':cz}</option>`).join('')}
+          ${['Any','American','Mexican','Italian','Japanese','Chinese','Vietnamese','Thai','Korean','Middle Eastern','Indian','Mediterranean'].map(cz=>`<option value="${cz}" ${state.cuisine===cz?'selected':''}>${cz==='Any'?'Any cuisine':cz}</option>`).join('')}
         </select>
         <select id="protein-pick" class="str-select" style="flex:1;max-width:none;min-width:0">
-          ${['Any','Chicken','Beef','Pork','Turkey','Shrimp','Fish','Lamb','Vegetarian'].map(pz=>`<option value="${pz}" ${state.protein===pz?'selected':''}>${pz==='Any'?'\ud83c\udf57 Any protein':pz}</option>`).join('')}
+          ${['Any','Chicken','Beef','Pork','Turkey','Shrimp','Fish','Lamb','Vegetarian'].map(pz=>`<option value="${pz}" ${state.protein===pz?'selected':''}>${pz==='Any'?'Any protein':pz}</option>`).join('')}
         </select>
       </div>
       ${(()=>{
@@ -6318,7 +6407,7 @@ function renderFuel(){
           </a>
           <button class="p-arrow" id="rec-next" ${state.recipeIdx>=R.length-1?'disabled style="opacity:.3"':''}>›</button>
         </div>
-        <button class="opt-btn learn" id="rec-shuf" style="width:100%;max-width:none;flex:none;height:36px;margin-top:8px">🔀 Shuffle — surprise me</button>`;
+        <button class="opt-btn learn" id="rec-shuf" style="width:100%;max-width:none;flex:none;height:36px;margin-top:8px">${ic('shuffle',13)} Shuffle — surprise me</button>`;
       })()}
       <p style="font-size:11px;color:var(--muted);margin-top:10px">${ALL_RECIPES.length} ideas across every cuisine and protein. Tap the card for the full recipe — picks favor high protein per calorie, whole-food carbs, sensible fat.</p>
     </div>
@@ -6333,6 +6422,8 @@ function renderFuel(){
   if(wup) wup.onclick = ()=>{ state.water = wStep(1); renderFuel(); if(state.water >= state.waterTarget) toast('💧 Water goal hit'); };
   if(wu) wu.onclick = ()=>{ state.waterUnit = state.waterUnit==='oz' ? 'L' : 'oz'; renderFuel(); toast(state.waterUnit==='oz' ? 'Water in ounces — +4 oz a tap' : 'Water in liters — +0.25 L a tap'); };
   /* v137: type your intake directly, same as weights */
+  const flm = $('#fuel-logmeal');
+  if(flm) flm.onclick = ()=>{ switchTab('coach'); setTimeout(showFoodOptions, 200); };
   const wi = $('#water-in');
   if(wi) wi.onchange = ()=>{
     const v = parseFloat(wi.value);
@@ -6388,7 +6479,7 @@ function showPRHistory(i){
   ov.style.cssText = 'position:absolute;inset:0;z-index:70;background:rgba(0,0,0,.72);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:26px';
   ov.innerHTML = `
     <div class="card" style="width:100%;max-height:72%;overflow-y:auto;background:var(--surface-2);border:1px solid var(--hairline);margin:0">
-      <h5 style="font-size:15px;font-weight:700;margin-bottom:12px">${m.e} ${m.n} — PR history</h5>
+      <h5 style="font-size:15px;font-weight:700;margin-bottom:12px">${ic('trophy',15)} ${m.n} — PR history</h5>
       ${m.hist.length ? m.hist.map(([d,v,up])=>`
         <div class="md-row"><span class="d">${d}</span><span class="v">${v}</span>${up!=='—'?`<span class="up">↑ ${up}</span>`:''}</div>`).join('')
         : `<div class="md-row"><span style="color:var(--muted)">No PR logged yet — your first session with this lift sets the baseline.</span></div>`}
@@ -6581,11 +6672,11 @@ function renderProgress(){
           const key = `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}`;
           if(state.trainedDays.includes(key)) n++;
         }
-        if(!state.trainedDays.length) return `<div class="tile"><div class="t-l">Days trained</div><div class="t-v">0</div><div class="t-d">No sessions yet</div></div>`;
+        if(!state.trainedDays.length) return `<div class="tile"><div class="t-l">Days trained</div><div class="t-v">0</div><div class="t-d" style="color:var(--muted)">No sessions yet</div></div>`;
         return `<div class="tile"><div class="t-l">Days trained</div><div class="t-v">${n}<span style="font-size:12px;color:var(--muted)">/${denom}</span></div><div class="t-d">🔥 ${state.streak}-day streak</div></div>`;
       })()}
       ${(()=>{
-        if(!state.profileSet.weight) return `<div class="tile"><div class="t-l">Weight change</div><div class="t-v">N/A</div><div class="t-d">No weight set yet</div></div>`;
+        if(!state.profileSet.weight) return `<div class="tile"><div class="t-l">Weight change</div><div class="t-v">N/A</div><div class="t-d" style="color:var(--muted)">No weight set yet</div></div>`;
         const d = state.weightNow - p.start;
         if(d === 0) return `<div class="tile"><div class="t-l">Weight change</div><div class="t-v">—</div><div class="t-d">Baseline ${bw(p.start)}</div></div>`;
         const mag = state.units==='kg' ? Math.abs(d*0.45359237).toFixed(1) : Math.abs(d).toFixed(1);
@@ -6631,7 +6722,7 @@ function renderProgress(){
         ${[['7N','7 nights'],['14N','14 nights'],['1M','1 month'],['3M','3 months'],['6M','6 months'],['YTD','YTD'],['ALL','ALL']].map(([k,lab])=>`<option value="${k}" ${state.sleepRange===k?'selected':''}>${lab}</option>`).join('')}
       </select>
       <div class="chart-wrap">${sleepChart()}</div>
-      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px">🧠 ${state.coachName}: target is 8–9 h. Short nights auto-trim the next day's compound volume.</p>
+      <p style="font-size:13px;color:var(--muted);line-height:1.5;margin-top:8px">${ic('spark',12)} ${state.coachName}: target is 8–9 h. Short nights auto-trim the next day's compound volume.</p>
       ` : `
       <h3>Sleep</h3>
       <div style="text-align:center;padding:12px;color:var(--muted);font-size:13px;line-height:1.55">${emptySprite('sleepbed',108)}<br>No sleep data yet.<br>Sync your Apple Watch (NAVI Sync shortcut) a couple of mornings and your nights chart here.</div>`}
@@ -6639,8 +6730,8 @@ function renderProgress(){
     <div class="section-label">PRs & medals</div>
     <div class="card">
       <div class="seg">
-        <button class="${state.progTab==='prs'?'sel':''}" data-ptab="prs">📈 PRs</button>
-        <button class="${state.progTab==='medals'?'sel':''}" data-ptab="medals">🏅 Medals</button>
+        <button class="${state.progTab==='prs'?'sel':''}" data-ptab="prs">${ic('chart',13)} PRs</button>
+        <button class="${state.progTab==='medals'?'sel':''}" data-ptab="medals">${ic('trophy',13)} Medals</button>
       </div>
       ${state.progTab==='medals' ? (()=>{
         const earned = state.achievements.filter(a=>a.got);
@@ -6660,7 +6751,7 @@ function renderProgress(){
       <div class="badges">
         ${state.medals.slice(0, state.medalsAll? state.medals.length : 6).map((m,i)=>`
           <div class="badge" data-medal="${i}">
-            <div class="b-e">${m.e}</div><div class="b-n">${m.n}</div><div class="b-pr">${String(m.pr).split(' × ')[0]}</div>
+            <div class="b-e" style="color:var(--accent)">${ic('dumbbell',18)}</div><div class="b-n">${m.n}</div><div class="b-pr">${String(m.pr).split(' × ')[0]}</div>
             ${m.isNew?'<span class="new-tag">NEW PR</span>':''}
           </div>`).join('')}
       </div>
@@ -6674,7 +6765,7 @@ function renderProgress(){
       </h3>
       <div style="text-align:center;padding:14px 8px;color:var(--muted);font-size:13px;line-height:1.65">
         ${personaLineup()}
-        🌐 <b style="color:var(--ink-2)">No community data yet.</b><br>
+        ${ic('globe',13)} <b style="color:var(--ink-2)">No community data yet.</b><br>
         Rankings stay empty until more users join and opt in.<br>
         Your PRs are already being tracked — the moment the community goes live, you're ranked from day one.
       </div>
@@ -6743,11 +6834,11 @@ let custCycleT = null, custCycleI = 0;
 function renderYou(){
   $('#screen-you').innerHTML = `
     <div class="prof-head">
-      <div class="avatar" id="avatar" style="${state.avatar?`background-image:url(${state.avatar})`:''}">${state.avatar?'':(state.profileSet.name ? state.user.name.charAt(0).toUpperCase() : '?')}<span class="cam">📷</span></div>
+      <div class="avatar" id="avatar" style="${state.avatar?`background-image:url(${state.avatar})`:''}">${state.avatar?'':(state.profileSet.name ? state.user.name.charAt(0).toUpperCase() : '?')}<span class="cam">${ic('camera',12)}</span></div>
       <input type="file" id="avatar-in" accept="image/*" hidden>
       <div>
         <div class="p-name">${state.profileSet.name ? state.user.name : 'N/A'}</div>
-        <div class="p-sub">${state.profileSet.age ? state.user.age : 'N/A'} · ${state.profileSet.height ? state.user.height : 'N/A'} · ${state.profileSet.weight ? bw(state.user.weight) : 'N/A'} · ${state.profileSet.name ? state.streak+'-day streak 🔥' : 'streak N/A'}</div>
+        <div class="p-sub">${state.profileSet.age ? state.user.age : 'N/A'} · ${state.profileSet.height ? state.user.height : 'N/A'} · ${state.profileSet.weight ? bw(state.user.weight) : 'N/A'} · ${state.profileSet.name ? state.streak+'-day streak' : 'streak N/A'}</div>
       </div>
     </div>
     <div class="section-label">Edit profile</div>
@@ -6770,11 +6861,11 @@ function renderYou(){
     </div>
     <div class="cust-h">UI Appearance &amp; Unit settings</div>
     <div class="card">
-    <button class="see-all" id="tour-replay" style="margin:0 0 10px">🎓 Replay the app tour</button>
+    <button class="see-all" id="tour-replay" style="margin:0 0 10px">${ic('book',13)} Replay the app tour</button>
     <div style="font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Theme</div>
     <div class="seg" style="margin:0">
-      <button class="${state.theme!=='light'?'sel':''}" data-theme="dark">🌙 Dark mode</button>
-      <button class="${state.theme==='light'?'sel':''}" data-theme="light">☀️ Light mode</button>
+      <button class="${state.theme!=='light'?'sel':''}" data-theme="dark">${ic('moon',13)} Dark mode</button>
+      <button class="${state.theme==='light'?'sel':''}" data-theme="light">${ic('sun',13)} Light mode</button>
     </div>
     <div style="border-top:1px solid var(--hairline);margin:14px 0 10px"></div>
     <div style="font-size:11px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Units</div>
@@ -6794,7 +6885,7 @@ function renderYou(){
     <div class="cust-h">Training Block</div>
     <div class="card">
       ${state.block ? `
-      <div style="font-size:13px;font-weight:700;margin-bottom:4px">📋 ${state.block.weeks}-week block — ${blockDaysLeft()} day${blockDaysLeft()===1?'':'s'} left</div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:4px">${ic('clipboard',13)} ${state.block.weeks}-week block — ${blockDaysLeft()} day${blockDaysLeft()===1?'':'s'} left</div>
       <div style="height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden;margin-bottom:8px"><div style="height:100%;width:${Math.min(100, Math.round(100*(1 - blockDaysLeft()/(state.block.weeks*7))))}%;background:var(--accent)"></div></div>
       <div style="font-size:12px;color:var(--muted)">${state.trainedDays.length - state.block.base.trained} sessions in · report card drops when the clock hits zero</div>
       <button class="see-all" id="block-cancel" style="margin-top:8px">End block early (graded now)</button>` : `
@@ -6807,7 +6898,7 @@ function renderYou(){
       <div class="persona" id="persona-scroll">
       ${Object.entries(PERSONAS).map(([k,p])=>`
         <div class="p-card ${state.personality===k?'sel':''}" data-persona="${k}">
-          <div class="p-e">${p.e}</div><div class="p-t">${p.t}</div><div class="p-d">${p.d}</div>
+          <div class="p-e" style="color:var(--accent)">${ic({encouraging:'star',scientific:'flask',tough:'flame',military:'shield',bodybuilder:'dumbbell'}[k]||'user',22)}</div><div class="p-t">${p.t}</div><div class="p-d">${p.d}</div>
         </div>`).join('')}
       </div>
       <button class="p-arrow" id="p-right" aria-label="Scroll right">›</button>
@@ -6839,6 +6930,8 @@ function renderYou(){
         <button class="adj-save" id="api-save" style="flex:none">${state.apiKey?'Unlink':'Link'}</button>
       </div>
       <p style="font-size:11px;color:${state.apiKey?'var(--good)':'var(--muted)'};margin-top:8px">${state.apiKey?'● Live — Claude answers first, built-ins are the backup':'○ Not linked — running on the built-in coach and food database'}</p>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:12px;font-weight:650;color:var(--ink-2);cursor:pointer"><input type="checkbox" id="api-remember" ${state.rememberKey?'checked':''} style="width:17px;height:17px;accent-color:var(--accent)"> Remember my key on this phone</label>
+      <p style="font-size:10.5px;color:var(--muted);margin-top:4px;line-height:1.5">Off (safest): the key lives in memory only and you re-paste it after a restart. On: it's stored unencrypted on this device so the live coach survives relaunches — anyone with your unlocked phone could read it, and it still never goes into saves or backup files.</p>
     </div>
     <div class="cust-h">What ${state.coachName} remembers</div>
     <div class="card">
@@ -6849,7 +6942,7 @@ function renderYou(){
       <div class="mem-suggest">
         ${(()=>{ const sug = memorySuggestions();
           return sug.length
-            ? `<div class="ms-h">💡 ${state.coachName} could coach you better with:</div>` + sug.map(s=>`<div class="ms-item"><span>→</span><span>${s}</span></div>`).join('')
+            ? `<div class="ms-h">${ic('bulb',12)} ${state.coachName} could coach you better with:</div>` + sug.map(s=>`<div class="ms-item"><span>→</span><span>${s}</span></div>`).join('')
             : `<div class="ms-item ok"><span>✓</span><span>You've given ${state.coachName} everything it needs right now — it'll ask if that changes.</span></div>`;
         })()}
       </div>
@@ -6869,16 +6962,16 @@ function renderYou(){
       <h3>Export your training data</h3>
       <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px">Every session you've ever logged — date, workout, exercise, weight, reps, set number, heart rate — as a spreadsheet or a printable PDF table.</p>
       <div class="seg" style="margin:0">
-        <button id="exp-csv">📊 Excel (CSV)</button>
-        <button id="exp-pdf">📄 PDF</button>
+        <button id="exp-csv">${ic('chart',13)} Excel (CSV)</button>
+        <button id="exp-pdf">${ic('file',13)} PDF</button>
       </div>
     </div>
     <div class="card">
       <h3>Backup &amp; restore</h3>
       <p style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px">Download your entire NAVI life — profile, workouts, PRs, meals, medals, settings — as one file. Restore it here or on a new phone and pick up exactly where you left off.</p>
       <div class="seg" style="margin:0">
-        <button id="bk-dl">💾 Back up my data</button>
-        <button id="bk-restore">📥 Restore from backup</button>
+        <button id="bk-dl">${ic('download',13)} Back up my data</button>
+        <button id="bk-restore">${ic('upload',13)} Restore from backup</button>
       </div>
       <input type="file" id="bk-file" accept=".json,application/json" style="display:none">
       <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">Restoring replaces everything currently in the app with the backup's contents. Your API key is never included in a backup.</p>
@@ -6886,14 +6979,14 @@ function renderYou(){
     <div class="section-label">Account</div>
     <div class="card">
       <button class="ob-submit" id="auth-btn" style="width:100%;background:${state.signedIn?'var(--surface-3)':'var(--accent)'}">${state.signedIn?'Sign out':'Sign in'}</button>
-      <button class="ob-submit" id="del-data" style="width:100%;margin-top:8px;background:none;border:1px solid #e34948;color:#e34948">🔄 Restart app — erase all my data</button>
+      <button class="ob-submit" id="del-data" style="width:100%;margin-top:8px;background:none;border:1px solid #e34948;color:#e34948">${ic('undo',13)} Restart app — erase all my data</button>
       <p style="font-size:12px;color:#e34948;margin-top:6px;line-height:1.5">The full reset: wipes your profile, workouts, PRs, meals and medals, and returns to first-time setup. No undo.</p>
       <div class="acct-links">
-        <a href="#" data-link="website">🌐 Website</a>
-        <a href="#" data-link="guidelines">📜 Community Guidelines</a>
+        <a href="#" data-link="website">${ic('globe',12)} Website</a>
+        <a href="#" data-link="guidelines">${ic('file',12)} Community Guidelines</a>
         <a href="#" data-link="legal">⚖️ Legal &amp; Privacy</a>
       </div>
-      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">Your data is encrypted and never sold. Export or delete everything anytime from Legal &amp; Privacy.</p>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.5">Your data lives on this phone only — never uploaded, never sold. Export or delete everything anytime.</p>
     </div>
     <div style="height:56px"></div>`;
 
@@ -6907,16 +7000,28 @@ function renderYou(){
       return;
     }
     naviWiping = true;
-    try{ localStorage.removeItem('navi-solo-v1'); }catch(e){}
+    try{ localStorage.removeItem('navi-solo-v1'); localStorage.removeItem('navi-key-v1'); }catch(e){}
     toast('All data erased — fresh start');
     setTimeout(()=> location.reload(), 700);
   };
   const ak = $('#api-save');
   if(ak) ak.onclick = ()=>{
-    if(state.apiKey){ state.apiKey = null; renderYou(); toast('Unlinked — back to the built-in coach'); return; }
+    if(state.apiKey){ state.apiKey = null; try{ localStorage.removeItem('navi-key-v1'); }catch(e){} renderYou(); toast('Unlinked — back to the built-in coach'); return; }
     const v = $('#api-key').value.trim();
     if(!v){ toast('Paste a key first'); return; }
-    state.apiKey = v; renderYou(); toast('🧠 Claude linked — live answers on');
+    state.apiKey = v;
+    try{ if(state.rememberKey) localStorage.setItem('navi-key-v1', v); }catch(e){}
+    renderYou(); toast('🧠 Claude linked — live answers on');
+  };
+  const akr = $('#api-remember');
+  if(akr) akr.onchange = ()=>{
+    state.rememberKey = akr.checked;
+    try{
+      if(state.rememberKey && state.apiKey) localStorage.setItem('navi-key-v1', state.apiKey);
+      else localStorage.removeItem('navi-key-v1');
+    }catch(e){}
+    saveState();
+    toast(state.rememberKey ? '🔑 Key will survive restarts on this phone' : 'Key forgotten on restart — maximum safety');
   };
   $('#exp-csv').onclick = exportCSV;
   $('#exp-pdf').onclick = exportPDF;
@@ -6931,6 +7036,7 @@ function renderYou(){
       a.download = `navi-backup-${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}.json`;
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(()=>{ try{ URL.revokeObjectURL(a.href); }catch(e){} }, 4000);
+      state.lastBackupAt = Date.now(); saveState();   /* v169: the nudge clock resets */
       toast('💾 Backup downloaded — keep it somewhere safe');
     }catch(e){ toast('Backup failed — try again'); }
   };
@@ -6940,10 +7046,10 @@ function renderYou(){
     if(!bkBtn.dataset.armed){
       bkBtn.dataset.armed = '1';
       bkBtn.textContent = '⚠️ Replaces current data — tap again';
-      setTimeout(()=>{ if(bkBtn.isConnected){ bkBtn.dataset.armed=''; bkBtn.textContent='📥 Restore from backup'; } }, 4000);
+      setTimeout(()=>{ if(bkBtn.isConnected){ bkBtn.dataset.armed=''; bkBtn.innerHTML=`${ic('upload',13)} Restore from backup`; } }, 4000);
       return;
     }
-    bkBtn.dataset.armed = ''; bkBtn.textContent = '📥 Restore from backup';
+    bkBtn.dataset.armed = ''; bkBtn.innerHTML = `${ic('upload',13)} Restore from backup`;
     bkFile.click();
   };
   bkFile.onchange = ()=>{
@@ -6966,7 +7072,7 @@ function renderYou(){
   $('#auth-btn').onclick = ()=>{
     state.signedIn = !state.signedIn;
     renderYou();
-    toast(state.signedIn ? 'Signed in — welcome back' : 'Signed out — your data stays encrypted');
+    toast(state.signedIn ? 'Signed in — welcome back' : 'Signed out — your data stays on this phone');
   };
   $$('#screen-you [data-link]').forEach(a=> a.onclick = e=>{
     e.preventDefault();
@@ -7140,9 +7246,37 @@ function saveState(){
     if(payload === lastSaved) return;   /* v120: idle ticks skip the disk write — battery-friendly */
     lastSaved = payload;
     localStorage.setItem(SAVE_KEY, payload);
-  }catch(e){ /* storage unavailable/full — run in-memory */ }
+  }catch(e){ storageFailed(); /* storage unavailable/full — keep running, but say so LOUDLY */ }
+}
+/* v169: a failed save is never silent again — red banner until storage works */
+let storageWarned = false;
+function storageFailed(){
+  if(storageWarned) return;
+  storageWarned = true;
+  const b = document.createElement('div');
+  b.id = 'storage-warn';
+  b.style.cssText = 'position:absolute;top:64px;left:10px;right:10px;z-index:80;background:#d03b3b;color:#fff;border-radius:12px;padding:10px 34px 10px 12px;font-size:12px;font-weight:700;line-height:1.45;box-shadow:0 10px 28px rgba(0,0,0,.5)';
+  b.innerHTML = `⚠ Your phone is BLOCKING saves — new workouts may be lost when you close the app. Free up space or leave private browsing, then download a backup: You → Your data.<button id="sw-x" style="position:absolute;top:6px;right:8px;background:none;border:none;color:#fff;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit">✕</button>`;
+  $('#phone').appendChild(b);
+  b.querySelector('#sw-x').onclick = ()=>{ b.remove(); storageWarned = false; };
+}
+/* v169: data worth keeping gets a backup reminder — once a day, never spammy */
+function backupNudge(){
+  if(!state.onboarded || storageWarned) return;
+  const logs = state.trainedDays.length;
+  if(logs < 5) return;
+  const today = dayKey(new Date());
+  if(state.lastBackupNudge === today) return;
+  const last = state.lastBackupAt || 0;
+  const days = (Date.now() - last) / 864e5;
+  if(!last || days > 21){
+    state.lastBackupNudge = today;
+    saveState();
+    toast(last ? `💾 ${Math.floor(days)} days since your last backup — You → Your data → Download` : `💾 ${logs} workouts logged, zero backups — You → Your data → Download (30 s, worth it)`, 5200);
+  }
 }
 setInterval(()=>{ if(!document.hidden) saveState(); }, 5000);
+setTimeout(backupNudge, 6000);
 /* v165: gentle reminder to CLOSE OUT the session — lifts done, summary never tapped */
 let finishNudgeAt = 0;
 setInterval(()=>{
@@ -7193,6 +7327,7 @@ let bootNewDay = false;
     if(!state.profileSet) state.profileSet = {name:true, age:true, height:true, weight:true};
     ensureCardioDS();   /* v104: older saves gain the per-activity cardio datasets */
     state.apiKey = null; state.cardio = null; state.activeSet = null;
+    try{ const k = localStorage.getItem('navi-key-v1'); if(k && state.rememberKey) state.apiKey = k; }catch(e){}   /* v169 opt-in restore */
     state.dayOffset = 0; state.trainDate = 'Today'; state.trainCalOpen = false;
     state.sess = {run:false, paused:false, sec:0};
     SCHED_KEY = nextSched();   /* v165: restored saves pick up the rotation where it left off */
@@ -7287,7 +7422,7 @@ if(state.onboarded){
       setTimeout(showBriefing, 700);
     } else {
       addMsg(`Welcome back, <b>${state.user.name}</b> — everything is exactly where you left it.`, 'bot');
-      setTimeout(()=>showFlow('root'), 700);
+      setTimeout(()=>showFlow('root'), 450);
     }
   }, 600);
 } else {
