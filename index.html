@@ -788,7 +788,7 @@ const state = {
   workoutsGoal: 0,
   hudIdx: 0,
   theme: 'dark',
-  spr: {sex:'m', skin:'#f0b27a', eyes:'#20242c', shirt:'#e34948', pants:'#3987e5', socks:'#fcfcfb', weights:'#ff2b2b', hair:'#7a4a1f',
+  spr: {sex:'m', skin:'#f0b27a', eyes:'#20242c', shirt:'#3a3f46', pants:'#3987e5', socks:'#fcfcfb', weights:'#ff2b2b', hair:'#7a4a1f',
         coat:'#f2f2ec', glasses:'#2f3542', uniform:'#5b6e3f', hat:'#46552f', trunks:'#7a3df0', vest:'#1c1c1c', studs:'#c9ced6',
         /* v138: RPG customizer — build scales, styles, extra colors */
         hscale:1, mscale:1, hairStyle:'short', beard:'none', beardC:'#5b3a21', lip:'#d81b60', outfit:'tee', acc:'none', accC:'#e8c14b',
@@ -2373,10 +2373,11 @@ function showObForm(edit){
   if(obPers) obPers.onchange = ()=>{
     state.personality = obPers.value;
     Object.assign(state.spr, sprBase, THEME_DEFAULTS[sprTheme()] || {}, sprKeep());
+    if(sprTheme()==='athlete') state.spr.shirt = athShirt();
     obAll();
   };
   const obSex = d.querySelector('#ob-csex');
-  if(obSex) obSex.onchange = ()=>{ state.spr.sex = obSex.value; if(obSex.value==='f' && state.spr.hairStyle==='short') state.spr.hairStyle = 'long'; obAll(); };
+  if(obSex) obSex.onchange = ()=>{ state.spr.sex = obSex.value; if(obSex.value==='f' && state.spr.hairStyle==='short') state.spr.hairStyle = 'long'; if(sprTheme()==='athlete' && ATH_DEFS.includes(state.spr.shirt)) state.spr.shirt = athShirt(); obAll(); };
   obPrev();
   /* v54: height ±1 in / ±1 cm, weight ±1 lb / ±1 kg */
   d.querySelectorAll('[data-obstep]').forEach(b=> b.onclick = ()=>{
@@ -2537,6 +2538,9 @@ let sceneLock = null, sceneLockT = null;
 function sprTheme(){
   return ({scientific:'scientist', military:'general', bodybuilder:'arnold', tough:'punk'})[state.personality] || 'athlete';
 }
+/* v171: the encouraging coach dresses by sex — light pink for her, dark grey for him */
+const athShirt = () => state.spr.sex==='f' ? '#f4b8c8' : '#3a3f46';
+const ATH_DEFS = ['#e34948', '#f4b8c8', '#3a3f46'];   /* default shirts incl. the legacy red */
 /* v91: the factory palette — persona switches restore this before applying theme colors */
 const DEFAULT_SPR = {...state.spr};
 /* v138: these belong to the USER's coach, not the theme — persona switches keep them */
@@ -2551,7 +2555,7 @@ const sprWrap = html => {
 };
 const THEME_DEFAULTS = {
   athlete:   {},
-  scientist: {coat:'#f2f2ec', glasses:'#2f3542', skin:'#7a4a2b', hair:'#241812', pants:'#2b3a5e'},
+  scientist: {coat:'#f2f2ec', glasses:'#2f3542', hair:'#241812', pants:'#2b3a5e'},   /* v171: standard skin tone */
   general:   {uniform:'#5b6e3f', hat:'#46552f', strap:'#4a3826', pants:'#3e4a2b'},
   arnold:    {hair:'#e8c14b', skin:'#dda173', shirt:'#2b2b2b', trunks:'#7a3df0'},
   punk:      {hair:'#e0347c', vest:'#1c1c1c', studs:'#c9ced6', flannel:'#c0392b', shirt:'#f2f2ee'},
@@ -2660,6 +2664,7 @@ function personaLineup(px=56){
   const html = seq.map(pk=>{
     state.personality = pk;
     Object.assign(state.spr, DEFAULT_SPR, THEME_DEFAULTS[sprTheme()] || {}, {sex});
+    if(sprTheme()==='athlete') state.spr.shirt = athShirt();
     const scene = pk === puller ? 'mgPullup' : 'wave';
     return `<span data-scene="${scene}" style="display:inline-block;line-height:0"><svg viewBox="1 0.4 14 13.6" width="${px}" height="${px}" shape-rendering="crispEdges" aria-hidden="true">${SCENES[scene](themedSpr())}</svg></span>`;
   }).join('');
@@ -7107,7 +7112,7 @@ function renderYou(){
     updateHeader(); renderYou(); renderFuel(); renderTrain(); renderProgress();
     toast('✓ Profile updated');
   };
-  $$('#screen-you [data-sprsex]').forEach(b=> b.onclick = ()=>{ state.spr.sex = b.dataset.sprsex; if(state.spr.sex==='f' && state.spr.hairStyle==='short') state.spr.hairStyle = 'long'; renderSprite(); renderYou(); renderTrain(); renderFuel(); renderProgress(); toast({m:'Your coach is ready',f:'Your coach is ready',r:'🤖 Cyborg coach online — systems nominal'}[state.spr.sex]); });
+  $$('#screen-you [data-sprsex]').forEach(b=> b.onclick = ()=>{ state.spr.sex = b.dataset.sprsex; if(state.spr.sex==='f' && state.spr.hairStyle==='short') state.spr.hairStyle = 'long'; if(sprTheme()==='athlete' && ATH_DEFS.includes(state.spr.shirt)) state.spr.shirt = athShirt(); renderSprite(); renderYou(); renderTrain(); renderFuel(); renderProgress(); toast({m:'Your coach is ready',f:'Your coach is ready',r:'🤖 Cyborg coach online — systems nominal'}[state.spr.sex]); });
   /* v147: the appearance preview performs a rotating routine — press, run, jump, squat, curl, spin */
   const custPrev = ()=>{ const c = $('#cust-prev-wrap'); if(c) c.innerHTML = emptySprite(CUST_SCENES[custCycleI % CUST_SCENES.length], 118); };
   custPrev();
@@ -7152,6 +7157,7 @@ function renderYou(){
   $$('#screen-you [data-persona]').forEach(b=> b.onclick = ()=>{
     state.personality = b.dataset.persona;
     Object.assign(state.spr, DEFAULT_SPR, THEME_DEFAULTS[sprTheme()] || {}, sprKeep());
+    if(sprTheme()==='athlete') state.spr.shirt = athShirt();
     /* v135: the new persona walks onto EVERY screen immediately — no stale sprites */
     renderYou(); renderTrain(); renderFuel(); renderProgress(); renderSprite();
     const p = flav();
@@ -7323,6 +7329,8 @@ let bootNewDay = false;
     state.spr.hscale = 1; state.spr.mscale = 1;   /* v146: build sliders retired — everyone back to standard proportions */
     if(state.spr.sex==='f' && state.spr.hairStyle==='short') state.spr.hairStyle = 'long';   /* v153: her default is long */
     if(state.spr.hairStyle==='pigtails') state.spr.hairStyle = 'braids';                        /* v161 rename */
+    if(sprTheme()==='athlete' && ATH_DEFS.includes(state.spr.shirt)) state.spr.shirt = athShirt();   /* v171: sex-correct default shirt */
+    if(sprTheme()==='scientist' && state.spr.skin==='#7a4a2b') state.spr.skin = DEFAULT_SPR.skin;     /* v171: standard skin tone */
     /* saves from before v67 have no profileSet — an onboarded profile counts as fully set */
     if(!state.profileSet) state.profileSet = {name:true, age:true, height:true, weight:true};
     ensureCardioDS();   /* v104: older saves gain the per-activity cardio datasets */
