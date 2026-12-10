@@ -1157,6 +1157,20 @@ Object.entries(EX_LIB).forEach(([mg,list])=>list.forEach(n=>{
 }));
 ['mile','fivek','tenk','halfm','marathon'].forEach(k=> state.strengthData[k].mg = 'Cardio');
 /* v104: every cardio activity is tracked separately on the Progress tab */
+/* v172: body weight is a first-class Progress series — every weigh-in draws a point */
+function ensureBodyDS(){
+  if(!state.strengthData.bw) state.strengthData.bw = {name:'Body Weight', mg:'Body', vals:[], reps:null, unit:'lb', hr:[], cal:[], dist:[], weeks:[]};
+  state.strengthData.bw.mg = 'Body'; state.strengthData.bw.name = 'Body Weight';
+}
+function logWeight(w){
+  if(typeof w !== 'number' || !(w > 0)) return;
+  ensureBodyDS();
+  const ds = state.strengthData.bw;
+  const label = simDate().toLocaleString('en-US',{month:'short', day:'numeric'});
+  if(ds.weeks.length && ds.weeks[ds.weeks.length-1] === label){ ds.vals[ds.vals.length-1] = w; }
+  else { ds.vals.push(w); ds.weeks.push(label); ds.hr.push(0); ds.cal.push(0); ds.dist.push(0); }
+  saveState();
+}
 function ensureCardioDS(){
   [['run','Outdoor Running'],['tread','Treadmill'],['walk','Outdoor Walking'],['stair','Stair Stepper'],['ellip','Elliptical'],['bikein','Indoor Cycling'],['bikeout','Outdoor Cycling'],['swim','Swimming'],['box','Boxing'],['pil','Pilates'],['yoga','Yoga']].forEach(([t,nm])=>{
     const k = 'cd_'+t;
@@ -1177,6 +1191,7 @@ function ensureCardioDS(){
   state.strengthData = rebuilt;
 }
 ensureCardioDS();
+ensureBodyDS();
 /* calories-burned series for every dataset */
 Object.entries(state.strengthData).forEach(([k,ds])=>{ if(!ds.cal) ds.cal = []; });
 
@@ -1184,7 +1199,8 @@ Object.entries(state.strengthData).forEach(([k,ds])=>{ if(!ds.cal) ds.cal = []; 
 function groupedExOptions(sel){
   const groups = {};
   Object.entries(state.strengthData).forEach(([k,v])=>{ const g = v.mg||'Other'; (groups[g]=groups[g]||[]).push([k,v.name]); });
-  const order = Object.keys(groups).filter(g=>g!=='Cardio').sort().concat(groups['Cardio']?['Cardio']:[]);
+  /* v172: Body Weight gets its own section, pinned to the top */
+  const order = (groups['Body']?['Body']:[]).concat(Object.keys(groups).filter(g=>g!=='Cardio'&&g!=='Body').sort()).concat(groups['Cardio']?['Cardio']:[]);
   return order.map(g=>`<optgroup label="${g}">${groups[g].map(([k,n])=>`<option value="${k}" ${k===sel?'selected':''}>${n}</option>`).join('')}</optgroup>`).join('');
 }
 
@@ -4003,7 +4019,8 @@ function coachReply(text){
     if(state.profileSet) state.profileSet.weight = true;
     retuneMacros();
     checkMedals();
-    state.memory.unshift({ic:'⚖️', t:`Weigh-in (${TODAY_NAME}): ${w} lb (${delta>0?'+':''}${delta})`});
+    logWeight(w);
+    state.memory.unshift({ic:'⚖️', t:`Weigh-in (${nextDayDate(TODAY_NAME, true)}): ${w} lb (${delta>0?'+':''}${delta})`});
     renderYou(); renderFuel(); renderProgress();
     pendingIntent = null;
     const trend = delta <= 0 ? `right on track for your cut — the deficit is doing its job` : `slightly up — could be water, sodium, or carbs from yesterday; the weekly trend is what matters`;
@@ -6701,7 +6718,8 @@ function renderProgress(){
         <select id="str-pick" class="str-select" style="flex:1;min-width:0;max-width:none">${groupedExOptions(state.strengthKey)}</select>
         <select id="range-pick" class="str-select" style="flex:none">${Object.keys(RANGE_MAP).map(k=>`<option ${k===state.chartRangeKey?'selected':''}>${k}</option>`).join('')}</select>
       </h3>
-      ${(()=>{ const isC = state.strengthData[state.strengthKey].mg==='Cardio';
+      ${(()=>{ if(state.strengthKey==='bw'){ state.chartMetric = 'val'; return ''; }   /* v172: body weight is one line — no HR/metric toggle */
+        const isC = state.strengthData[state.strengthKey].mg==='Cardio';
         const hasDist = state.strengthKey.startsWith('cd_');   /* races: the distance IS the name */
         if(!hasDist && state.chartMetric==='dist') state.chartMetric = 'val';
         return `<div class="seg" style="margin:0 auto 10px;width:100%;max-width:none">
@@ -6715,6 +6733,8 @@ function renderProgress(){
         ? `<div style="text-align:center;padding:16px 12px;color:var(--muted);font-size:13px;line-height:1.55">${emptySprite('heartbeat',96)}<br>No heart-rate data yet.<br>Connect a watch (Apple Watch, Whoop, Garmin) and every set logs its bpm.</div>`
         : state.strengthData[state.strengthKey].vals.length
         ? `<div class="chart-wrap">${strengthChart()}</div>`
+        : state.strengthKey==='bw'
+        ? `<div style="text-align:center;padding:16px 12px;color:var(--muted);font-size:13px;line-height:1.55">${emptySprite('wave',92)}<br>No weigh-ins yet.<br>Tell ${state.coachName} your weight on a weigh-in day — every one draws a point here.</div>`
         : `<div style="text-align:center;padding:16px 12px;color:var(--muted);font-size:13px;line-height:1.55">${emptySprite(exScene(state.strengthKey, state.strengthData[state.strengthKey].mg),92)}<br>Nothing logged for this ${state.strengthData[state.strengthKey].mg==='Cardio'?'activity':'lift'} yet.<br>Your first session draws the first point.</div>`}
     </div>
     <div class="section-label">Sleep & recovery</div>
@@ -6779,7 +6799,7 @@ function renderProgress(){
     <div style="height:56px"></div>`;
   wireStrengthChart(); wireSleepChart();
   $('#prog-pick').onchange = e=>{ state.progressFilter = e.target.value; renderProgress(); };
-  $('#str-pick').onchange = e=>{ state.strengthKey = e.target.value; renderProgress(); };
+  $('#str-pick').onchange = e=>{ state.strengthKey = e.target.value; if(state.strengthKey==='bw') state.chartMetric = 'val'; renderProgress(); };
   $$('#screen-progress [data-cmetric]').forEach(b=> b.onclick = ()=>{ state.chartMetric = b.dataset.cmetric; renderProgress(); });
   $('#range-pick').onchange = e=>{ state.chartRangeKey = e.target.value; renderProgress(); };
   const spick = $('#sleep-pick');
@@ -7103,7 +7123,7 @@ function renderYou(){
     const ag = parseInt($('#edit-age').value); if(ag > 0){ state.user.age = Math.min(120, ag); state.profileSet.age = true; }
     const ht = $('#edit-height').value.trim(); if(ht && !/-/.test(ht)){ state.user.height = ht.replace(/[<>&]/g,'').slice(0,12); state.profileSet.height = true; }
     const wt = $('#edit-weight').value.trim();
-    if(wt){ const pw = parseObWeight(wt); if(pw){ if(pw.kg) state.units = 'kg'; state.user.weight = pw.lb; state.weightNow = pw.lb; state.macros.protein.t = Math.round(pw.lb); state.profileSet.weight = true; } }
+    if(wt){ const pw = parseObWeight(wt); if(pw){ if(pw.kg) state.units = 'kg'; const changed = state.weightNow !== pw.lb; state.user.weight = pw.lb; state.weightNow = pw.lb; state.macros.protein.t = Math.round(pw.lb); state.profileSet.weight = true; if(changed) logWeight(pw.lb); } }
     const g = $('#edit-gender').value; if(g) state.user.gender = g;
     const nt = $('#edit-nat').value; if(nt && !/prefer/i.test(nt)) state.user.nationality = nt;
     const wdM = {Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
@@ -7334,6 +7354,7 @@ let bootNewDay = false;
     /* saves from before v67 have no profileSet — an onboarded profile counts as fully set */
     if(!state.profileSet) state.profileSet = {name:true, age:true, height:true, weight:true};
     ensureCardioDS();   /* v104: older saves gain the per-activity cardio datasets */
+    ensureBodyDS();     /* v172: body-weight series for older saves */
     state.apiKey = null; state.cardio = null; state.activeSet = null;
     try{ const k = localStorage.getItem('navi-key-v1'); if(k && state.rememberKey) state.apiKey = k; }catch(e){}   /* v169 opt-in restore */
     state.dayOffset = 0; state.trainDate = 'Today'; state.trainCalOpen = false;
@@ -7370,7 +7391,8 @@ function ingestWatchSync(){
       state.macros.protein.t = Math.round(Math.max(150, wt));
       retuneMacros();
       checkMedals();
-      state.memory.unshift({ic:'⚖️', t:`Watch sync weigh-in: ${wt} lb (${delta>0?'+':''}${delta})`});
+      logWeight(wt);
+      state.memory.unshift({ic:'⚖️', t:`Watch sync weigh-in (${nextDayDate(TODAY_NAME, true)}): ${wt} lb (${delta>0?'+':''}${delta})`});
     }
     if(kcal!==null) state.watchKcal = Math.round(kcal);
     /* v96: whole-workout sync — the watch's session totals attach to today's latest workout */
