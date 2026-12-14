@@ -448,6 +448,30 @@
   /* v160: You-tab dropdown headers read as tappable bars, clearly apart from inner sub-headers */
   .section-label.you-fold{display:flex;align-items:center;background:var(--surface);border:1px solid var(--hairline);border-radius:12px;padding:13px 14px;margin:16px 0 10px;color:var(--ink);font-size:13px;letter-spacing:.6px}
   .section-label.you-fold:active{background:var(--surface-2)}
+  /* v214: today's recorded sessions, folded */
+  .tsess{padding:0;overflow:hidden}
+  .tsess-h{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;background:none;border:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .tsess-h:active{background:var(--surface-2)}
+  .tsess-n{flex:none;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:rgba(12,163,12,.14);color:var(--good);font-weight:800;font-size:14px}
+  .tsess-t{flex:1;min-width:0}
+  .tsess-t b{display:block;font-size:15px;font-weight:700;line-height:1.3}
+  .tsess-t span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+  .tsess-car{flex:none;color:var(--accent);font-size:12px;transition:transform .2s}
+  .tsess.open .tsess-car{transform:rotate(180deg)}
+  .tsess-b{padding:2px 16px 16px;border-top:1px solid var(--hairline)}
+  .tsess-ex{padding:12px 0 0}
+  .tsess-ex + .tsess-ex{border-top:1px solid var(--hairline);margin-top:12px}
+  .tsess-ex h5{font-size:14px;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+  .tsess-sets{display:flex;flex-wrap:wrap;gap:6px}
+  .tsess-sets span{font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid rgba(12,163,12,.4);background:rgba(12,163,12,.08)}
+  .tsess-rate{font-size:13px;line-height:1.5;padding-top:12px}
+  .tsess-del{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:16px;padding:10px 14px;border-radius:12px;border:1px solid var(--hairline);background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer;line-height:1.35;text-align:center}
+  .tsess-del.armed{border-color:var(--critical);color:var(--critical);background:rgba(230,103,103,.08)}
+  .next-sess{text-align:center;padding:22px 18px}
+  .next-sess h4{font-size:16px;font-weight:700;margin-bottom:6px}
+  .next-sess p{font-size:13px;color:var(--muted);line-height:1.5;margin:0 auto 16px;max-width:320px}
+  .next-sess .ns-row{display:flex;gap:10px}
+  .next-sess .ns-row .opt-btn{flex:1;max-width:none}
   .wd-row{display:flex;gap:6px;flex-wrap:wrap}
   .wd-row .wd-chip{flex:1 1 calc(20% - 6px);min-width:70px}
   .mg-head{font-size:11px;font-weight:800;letter-spacing:.8px;color:var(--accent);text-transform:uppercase;margin:18px 4px 9px}
@@ -1045,6 +1069,7 @@ const AVATAR_OK = /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+\/=]+$/;
 
 /* ============ v169: standardized icon set — inline SVG, inherits text color ============ */
 const ICONS = {
+  trash:'<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
   dumbbell:'<rect x="2" y="9" width="3" height="6" rx="1"/><rect x="19" y="9" width="3" height="6" rx="1"/><rect x="6" y="7" width="3" height="10" rx="1"/><rect x="15" y="7" width="3" height="10" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/>',
   activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
   utensils:'<path d="M3 2v7a3 3 0 0 0 6 0V2"/><path d="M6 2v20"/><path d="M21 15V2a5 5 0 0 0-4 5v6a2 2 0 0 0 2 2h2Z"/><path d="M21 15v7"/>',
@@ -2074,6 +2099,7 @@ function endCardio(){
   state.burned += Math.round(c.cal);
   /* v104: the session lands in its own Progress dataset — time, distance, HR, kcal */
   const cds = state.strengthData['cd_'+c.type];
+  let addedKm = 0;   /* v215: kept on the history entry so deleting the session can take it back */
   if(cds && c.sec >= 30){
     cds.vals.push(+(c.sec/60).toFixed(1));
     cds.hr.push(maxHr||0);
@@ -2082,13 +2108,13 @@ function endCardio(){
     cds.weeks = cds.weeks || [];
     cds.weeks.push(simDate().toLocaleDateString('en-US',{month:'short', day:'numeric'}));
     /* v118: machine cardio's speed×time distance counts toward lifetime km too (GPS credited above) */
-    if(!c.gps){ const akm = +cardioKm(c).toFixed(2); if(akm > 0) state.lifeKm = +((state.lifeKm||0) + akm).toFixed(2); }
+    if(!c.gps){ const akm = +cardioKm(c).toFixed(2); if(akm > 0){ state.lifeKm = +((state.lifeKm||0) + akm).toFixed(2); addedKm += akm; } }
   }
   /* v119: cardio sessions offer manual distance entry — short sessions that didn't auto-record get a
      fresh dataset entry when a real distance comes in. v203: not boxing, pilates or yoga (time only). */
   pendingDist = tracksDistance(c.type) ? {key: 'cd_' + c.type, sec: c.sec, recorded: !!(cds && c.sec >= 30), cal: Math.round(c.cal), hr: maxHr||0} : null;
   /* v80: lifetime distance + cardio-type coverage */
-  if(c.gps && c.dist > 0) state.lifeKm = +((state.lifeKm||0) + c.dist).toFixed(2);
+  if(c.gps && c.dist > 0){ state.lifeKm = +((state.lifeKm||0) + c.dist).toFixed(2); addedKm += c.dist; }
   state.cardioTypes = state.cardioTypes || [];
   if(!state.cardioTypes.includes(c.type)) state.cardioTypes.push(c.type);
   /* v122: covered the race distance under the target in a real session → celebrate */
@@ -2109,6 +2135,7 @@ function endCardio(){
     pushHistory(simDate().toLocaleString('en-US',{month:'short', day:'numeric'}), {
       name: `${c.name} · ${simDate().toLocaleString('en-US',{weekday:'short'})}`,
       time: new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
+      cd: (cds && c.sec >= 30) ? 'cd_' + c.type : null, km: +addedKm.toFixed(2), burn: Math.round(c.cal),
       ex: [{ n: c.name, sets: [`✓ ${Math.floor(c.sec/60)} min${c.gps?` · ${c.dist.toFixed(2)} km`:''} · ~${Math.round(c.cal)} kcal`] }],
     });
   }
@@ -2121,7 +2148,9 @@ function endCardio(){
     se.completed = true;
     clearInterval(sessI); state.sess.run = false;
     state.workoutsWtd++; updateHud();
+    if(c.segSession) state.sessionName = c.segSession;   /* v215: record it under the lift session's name, not the cardio's */
     recordSession();
+    { const xs = todaySessions(), xl = xs[xs.length-1]; if(xl){ xl.cd = (cds && c.sec >= 30) ? 'cd_' + c.type : null; xl.km = +addedKm.toFixed(2); } }   /* v215: its cardio finisher, for deleting */
     const lifts = state.exercises.filter(e=>!e.cardioSeg);
     const liftSec = state.sess.sec, liftMins = Math.floor(liftSec/60);
     const doneSets = lifts.reduce((a,e)=>a+e.done.filter(Boolean).length,0);
@@ -3823,15 +3852,19 @@ function recordSession(){
   const label = simDate().toLocaleString('en-US',{month:'short', day:'numeric'});
   clearDraft(label);   /* v165: the polished record replaces the in-progress draft */
   /* browsable from the Train calendar from now on — appends, never overwrites */
-  pushHistory(label, {
+  state.lastRecId = 'r' + Date.now().toString(36);   /* v214: Reopen removes THIS entry, whatever was logged after it */
+  /* v215: the record also keeps what it adds below (volume, burn, chart points, PRs) so it can be deleted cleanly */
+  const rec = {
+    rid: state.lastRecId, vol: state.sessVolume, burn: state.burnLog[state.burnLog.length-1] || 0, sd: [], prs: [],
     name: `${state.sessionName} · ${simDate().toLocaleString('en-US',{weekday:'short'})}`,
     time: new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}),
-    ex: state.exercises.filter(e=>e.done.filter(Boolean).length || e.completed).map(e=>({
+    ex: state.exercises.filter(e=>!e.skipped && (e.done.filter(Boolean).length || e.completed)).map(e=>({
       n: e.n,
       pr: (!e.seg && typeof e.target.w==='number' && e.target.w > parseFloat(e.last)) || undefined,
       sets: e.seg ? ['✓ complete'] : e.done.filter(Boolean).map(d=>`${(typeof d.w==='number' && d.w) ? d.w : 'BW'} × ${d.r}`),
     })),
-  });
+  };
+  pushHistory(label, rec);
   state.exercises.filter(e=>!e.seg && e.done.filter(Boolean).length).forEach(e=>{
     const w = typeof e.target.w==='number' ? e.target.w : null;
     if(w==null) return;
@@ -3845,6 +3878,7 @@ function recordSession(){
       if(ds.reps) ds.reps.push(Math.max(...doneSets.map(d=>d.r||0)) || 8);
       ds.hr.push(Math.max(...doneSets.map(d=>d.hr||0)) || 0);
       ds.cal.push(doneSets.reduce((a,d)=>a+(d.cal||0),0) || 40);
+      rec.sd.push({k: key, w});
     }
     /* plateau tracking: same-or-lower top weight than last time = a stalled session */
     const lastW = parseFloat(e.last);
@@ -3854,14 +3888,22 @@ function recordSession(){
     if(m){
       const cur = parseFloat(m.pr);
       if(isNaN(cur) || w > cur){
-        m.pr = `${w} lb`; m.isNew = true;
+        m.pr = `${w} lb`; m.isNew = true; rec.prs.push(e.n);
         (m.hist = m.hist||[]).unshift([label, `${w} lb`, isNaN(cur) ? '—' : `+${+(w-cur).toFixed(1)}`]);
       }
     }
   });
+  saveState();
   renderProgress(); renderYou();
 }
 
+function reopenSession(){
+  unrecordSession();
+  state.exercises.forEach(e=>{ e.completed = false; if(e.skipped){ e.skipped = false; e.done = []; } });   /* v119: cardio reopens too */
+  state.sessEdit = true;
+  renderTrain();
+  toast('✎ Session reopened — adjust or undo anything, then re-record');
+}
 /* v115: reopening pops exactly what recordSession pushed, so re-finishing
    REPLACES today's entry instead of duplicating it */
 function unrecordSession(){
@@ -3871,8 +3913,18 @@ function unrecordSession(){
   state.workoutsWtd = Math.max(0, state.workoutsWtd - 1);
   const label = simDate().toLocaleString('en-US',{month:'short', day:'numeric'});
   const h = state.history[label];
-  if(h && h.multi){ h.sessions.pop(); if(h.sessions.length === 1) state.history[label] = h.sessions[0]; }
-  else if(h) delete state.history[label];
+  const rid = state.lastRecId;
+  let gone = null;
+  if(h && h.multi){
+    /* v214: remove the entry this session wrote (older saves have no id: fall back to the last one, as before) */
+    const at = rid ? h.sessions.findIndex(x => x && x.rid === rid) : -1;
+    gone = h.sessions.splice(at >= 0 ? at : h.sessions.length - 1, 1)[0];
+    if(h.sessions.length === 1) state.history[label] = h.sessions[0];
+  }
+  else if(h && (!rid || !h.rid || h.rid === rid)){ gone = h; delete state.history[label]; }
+  /* a cardio session logged in between renames the live session — put the reopened workout's own name back */
+  if(gone && gone.name) state.sessionName = gone.name.split(' · ')[0];
+  state.lastRecId = null;
   state.exercises.filter(e=>!e.seg && e.done.filter(Boolean).length).forEach(e=>{
     if(typeof e.target.w !== 'number') return;
     const key = NAME2KEY[e.n] || ('x_' + e.n.toLowerCase().replace(/[^a-z]+/g,'_'));
@@ -3994,6 +4046,7 @@ $('#sum-close') && ($('#sum-close').onclick = ()=>{
         const old = ds.dist[ds.dist.length-1] || 0;
         ds.dist[ds.dist.length-1] = km;
         state.lifeKm = +Math.max(0, (state.lifeKm||0) + km - old).toFixed(2);
+        const xs = todaySessions(), xl = xs[xs.length-1]; if(xl) xl.km = +Math.max(0, (xl.km||0) + km - old).toFixed(2);   /* v215 */
         renderProgress();
       } else if(ds && !pendingDist.recorded && km > 0){
         /* short session with a real distance — record it as its own entry */
@@ -4004,6 +4057,7 @@ $('#sum-close') && ($('#sum-close').onclick = ()=>{
         ds.weeks = ds.weeks || [];
         ds.weeks.push(simDate().toLocaleDateString('en-US',{month:'short', day:'numeric'}));
         state.lifeKm = +((state.lifeKm||0) + km).toFixed(2);
+        const xs = todaySessions(), xl = xs[xs.length-1]; if(xl){ xl.cd = xl.cd || pendingDist.key; xl.km = +((xl.km||0) + km).toFixed(2); }   /* v215 */
         renderProgress();
       }
     }
@@ -4071,6 +4125,107 @@ function trainCalHTML(){
 }
 /* history holds ONLY sessions you actually logged */
 /* v77: train twice (or more) a day — every session is kept, same date */
+/* workout rating labels and colours, by star count (index 0 = not rated) */
+const RATE_LABEL = ['','Poor','Solid','Max Resolve'], RATE_COL = ['','#3ecf96','#e8c14b','#e66767'];
+/* v214: the sessions recorded TODAY, in the order they were finished (drafts and rest markers left out) */
+const todayLabel = () => simDate().toLocaleString('en-US',{month:'short', day:'numeric'});
+function todaySessions(){
+  const h = state.history[todayLabel()];
+  if(!h) return [];
+  return (h.multi ? h.sessions : [h]).filter(x => x && !x.draft && !x.rest);
+}
+let todayOpen = {};   /* which of today's session dropdowns are open (closed by default, not saved) */
+function todayDoneHTML(){
+  const list = todaySessions();
+  if(!list.length) return '';
+  return `<div class="section-label">Today's sessions</div>` + list.map((x, i) => {
+    const open = !!todayOpen[i];
+    const sets = x.ex.reduce((a, e) => a + e.sets.length, 0);
+    const what = `${x.ex.length} ${x.ex.length === 1 ? 'exercise' : 'exercises'}${sets > x.ex.length ? ` · ${sets} sets` : ''}`;
+    return `<div class="card tsess${open ? ' open' : ''}">
+      <button class="tsess-h" data-tsess="${i}" aria-expanded="${open}">
+        <span class="tsess-n">${i + 1}</span>
+        <span class="tsess-t"><b>Session ${i + 1} · ${esc(x.name.split(' · ')[0])}</b><span>${x.time ? esc(x.time) + ' · ' : ''}${what}</span></span>
+        <span class="tsess-car">▼</span>
+      </button>
+      ${open ? `<div class="tsess-b">
+        ${x.rate || x.note ? `<div class="tsess-rate">${x.rate ? `<b style="color:${RATE_COL[x.rate]}">${'★'.repeat(x.rate)}${'☆'.repeat(3 - x.rate)}</b> <b>${RATE_LABEL[x.rate]}</b>` : ''}${x.note ? `${x.rate ? '<br>' : ''}<span style="color:var(--muted)">${x.note}</span>` : ''}</div>` : ''}
+        ${x.ex.map(e => `<div class="tsess-ex"><h5>${esc(e.n)}${e.pr ? '<span class="pr-flag">PR</span>' : ''}</h5><div class="tsess-sets">${e.sets.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>`).join('')}
+        <button class="tsess-del" data-tsdel="${i}">${ic('trash',13)} Delete this session</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+function wireTodayDone(el){
+  el.querySelectorAll('[data-tsess]').forEach(b => b.onclick = () => { const i = +b.dataset.tsess; todayOpen[i] = !todayOpen[i]; renderTrain(); });
+  /* v215: delete needs a second tap; the first one arms it and says what will happen */
+  el.querySelectorAll('[data-tsdel]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.tsdel;
+    if(b.dataset.armed !== '1'){
+      b.dataset.armed = '1'; b.classList.add('armed');
+      b.textContent = `Tap again to delete Session ${i + 1} — this can't be undone`;
+      return;
+    }
+    deleteTodaySession(i);
+  });
+}
+/* v215: delete one of today's recorded sessions and take back everything recording it added */
+function deleteTodaySession(i){
+  const label = todayLabel(), h = state.history[label];
+  const x = todaySessions()[i];
+  if(!h || !x) return;
+  /* a chart point recorded today for this exercise (latest first; with a value, only that value). Older datasets
+     started their date list later than their values, so the lists are aligned from the end. */
+  const dropPoint = (key, val) => {
+    const ds = state.strengthData[key];
+    if(!ds || !Array.isArray(ds.weeks)) return false;
+    let at = -1;
+    for(let j = ds.weeks.length - 1; j >= 0; j--){
+      const vj = ds.vals[j + (ds.vals.length - ds.weeks.length)];
+      if(ds.weeks[j] === label && (val == null || vj === val)){ at = j; break; }
+    }
+    if(at < 0) return false;
+    ['vals','reps','hr','cal','dist'].forEach(f => { const a = ds[f]; if(!Array.isArray(a)) return; const k = at + (a.length - ds.weeks.length); if(k >= 0 && k < a.length) a.splice(k, 1); });
+    ds.weeks.splice(at, 1);
+    return true;
+  };
+  const keyOf = n => NAME2KEY[n] || ('x_' + n.toLowerCase().replace(/[^a-z]+/g,'_'));
+  const cardioType = Object.keys(CARDIO_TARGETS).find(t => CARDIO_TARGETS[t][0] === x.ex[0]?.n);
+  /* an older standalone cardio record (before v215 kept "cd") is recognised by its single "✓ N min" line */
+  const oldCardio = !('cd' in x) && !Array.isArray(x.sd) && x.ex.length === 1 && !!cardioType && /^✓ \d+ min/.test(x.ex[0].sets[0] || '');
+  const isLift = Array.isArray(x.sd) || (!('cd' in x) && !oldCardio);
+  /* cardio: its point on the cardio chart and the distance it added (a lift session can carry these too, from its cardio finisher) */
+  if(x.cd) dropPoint(x.cd, null); else if(oldCardio) dropPoint('cd_' + cardioType, null);
+  if(x.km) state.lifeKm = Math.max(0, +((state.lifeKm||0) - x.km).toFixed(2));
+  /* lifts: the exact points it added; an older record is matched from its heaviest logged set (the working weight it charted) */
+  if(Array.isArray(x.sd)) x.sd.forEach(p => dropPoint(p.k, p.w));
+  else if(isLift) x.ex.forEach(e => { const ws = e.sets.map(t => parseFloat(t)).filter(n => !isNaN(n)); if(ws.length) dropPoint(keyOf(e.n), Math.max(...ws)); });
+  if(x.vol) state.lifeVolume = Math.max(0, (state.lifeVolume||0) - x.vol);
+  if(x.burn){
+    state.burned = Math.max(0, (state.burned||0) - x.burn);
+    if(isLift && state.burnLog){ const k = state.burnLog.lastIndexOf(x.burn); if(k >= 0) state.burnLog.splice(k, 1); }
+  }
+  state.workoutsWtd = Math.max(0, (state.workoutsWtd||0) - 1);
+  /* a PR this session set: back to the record before it */
+  const prNames = Array.isArray(x.prs) ? x.prs : x.ex.filter(e => e.pr).map(e => e.n);
+  prNames.forEach(n => { const m = state.medals.find(q => q.n === n);
+    if(m && m.hist && m.hist[0] && m.hist[0][0] === label){ m.hist.shift(); m.pr = m.hist[0] ? m.hist[0][1] : '—'; m.isNew = false; } });
+  /* out of today's history */
+  if(h.multi){
+    h.sessions.splice(h.sessions.indexOf(x), 1);
+    if(h.sessions.length === 1) state.history[label] = h.sessions[0];
+    else if(!h.sessions.length) delete state.history[label];
+  } else delete state.history[label];
+  /* nothing left today (no session, no draft, no logged sets) → today is no longer a trained day */
+  const dk = dayKey(simDate());
+  if(!state.history[label] && !cwLogged()) state.trainedDays = state.trainedDays.filter(d => d !== dk);
+  /* the session Reopen points at is gone: Reopen goes away with it */
+  if(x.rid && x.rid === state.lastRecId) state.lastRecId = 'gone';
+  todayOpen = {};
+  saveState();
+  renderTrain(); renderProgress(); renderFuel(); renderYou(); updateHud();
+  toast(`Session ${i + 1} deleted`);
+}
 function pushHistory(label, session){
   const cur = state.history[label];
   if(!cur) state.history[label] = session;
@@ -4098,18 +4253,8 @@ function showSessionPicker(key, entry){
     renderTrain();
   });
 }
-function wireDatePick(el){
-  const t = el.querySelector('#tcal-toggle');
-  if(t) t.onclick = ()=>{
-    if((state.cardio && state.cardio.on) || state.sess.run){ toast('🔒 Finish your session first — history is right here after'); return; }
-    state.trainCalOpen = !state.trainCalOpen;
-    renderTrain();
-  };
-  const bt = el.querySelector('#tcal-today');
-  if(bt) bt.onclick = ()=>{ state.trainDate = 'Today'; state.trainCalOpen = false; renderTrain(); };
-  /* v169: change today's workout right here — no trip through the chat */
-  const sw = el.querySelector('#tswap');
-  if(sw) sw.onclick = ()=>{
+/* v214: "Change today's workout" picker — also opens from the next-session card */
+function openWorkoutPicker(){
     const old = $('#swap-pop'); if(old) old.remove();
     const logged = state.exercises.some(e=>e.done && e.done.filter(Boolean).length) && !state.sessRecorded;
     const group = (lab, keys)=>`<div style="font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin:10px 0 6px">${lab}</div>`
@@ -4150,7 +4295,19 @@ function wireDatePick(el){
       renderTrain();
       toast(`✓ Loaded ${PRESETS[k].name}`);
     });
+}
+function wireDatePick(el){
+  const t = el.querySelector('#tcal-toggle');
+  if(t) t.onclick = ()=>{
+    if((state.cardio && state.cardio.on) || state.sess.run){ toast('🔒 Finish your session first — history is right here after'); return; }
+    state.trainCalOpen = !state.trainCalOpen;
+    renderTrain();
   };
+  const bt = el.querySelector('#tcal-today');
+  if(bt) bt.onclick = ()=>{ state.trainDate = 'Today'; state.trainCalOpen = false; renderTrain(); };
+  /* v169: change today's workout right here — no trip through the chat */
+  const sw = el.querySelector('#tswap');
+  if(sw) sw.onclick = openWorkoutPicker;
   const cp = el.querySelector('#tcal-prev'), cn = el.querySelector('#tcal-next');
   if(cp) cp.onclick = ()=>{ state.trainCalOffset--; renderTrain(); };
   if(cn) cn.onclick = ()=>{ if(state.trainCalOffset<0){ state.trainCalOffset++; renderTrain(); } };
@@ -4621,11 +4778,11 @@ function renderTrain(){
     <div class="date-row head">
       <button class="f-chip ${state.trainDate!=='Today'?'sel':''}" id="tcal-toggle" style="flex:1">${ic('calendar',13)} ${state.trainDate==='Today' ? `Today · ${simDate().toLocaleDateString('en-US',{month:'short', day:'numeric'})}` : state.trainDate} ${state.trainCalOpen?'▴':'▾'}</button>
       ${state.trainDate!=='Today'?`<button class="f-chip" id="tcal-today" style="flex:none">↩ Today</button>`:''}
-      ${state.trainDate==='Today' && state.sessRecorded ? `<button class="f-chip row-act" id="reopen-sess" title="Edit this session and record it again">✎ Reopen session</button>` : ''}
+      ${state.trainDate==='Today' && state.sessRecorded && state.lastRecId !== 'gone' ? `<button class="f-chip row-act" id="reopen-sess" title="Edit this session and record it again">✎ Reopen session</button>` : ''}
       ${state.trainDate==='Today' && state.sessEdit && !state.sessRecorded ? `<button class="f-chip row-act save" id="rerecord-sess" title="Record the session again with your changes">${ic('flag',13)} Save &amp; re-record</button>` : ''}
     </div>
     ${state.trainCalOpen ? trainCalHTML() : ''}
-    ${state.trainDate==='Today' && state.planReady && !(state.cardio&&state.cardio.on) ? `<button class="see-all" id="tswap" style="margin:0 0 12px;display:flex;align-items:center;justify-content:center;gap:8px">${ic('shuffle',14)} Change today's workout</button>` : ''}`;
+    ${state.trainDate==='Today' && state.planReady && !(state.cardio&&state.cardio.on) && !state.sessRecorded ? `<button class="see-all" id="tswap" style="margin:0 0 12px;display:flex;align-items:center;justify-content:center;gap:8px">${ic('shuffle',14)} Change today's workout</button>` : ''}`;
 
   /* v153: backfill a missed workout onto any past date */
   const bfForm = () => `
@@ -4779,7 +4936,7 @@ function renderTrain(){
       ? `<div class="card empty-state"><div class="e-ic">📅</div><h4>${state.trainDate}</h4><p>No session logged on this date. Forgot to log one? Add it now — lifting, cardio, or both.</p>${bfOpen?'':`<button class="opt-btn begin" id="bf-open" style="margin-top:10px;display:inline-block;width:auto;max-width:none;flex:none;padding:12px 24px">${ic('plus',13)} Log workout for the day</button>`}</div>` + (bfOpen ? bfForm() : '')
       : `
       <div class="section-label">${state.trainDate} · ${h.name} · completed${h.time?` · ${h.time}`:''}</div>
-      ${h.rate || h.note ? `<div class="card" style="font-size:13px">${h.rate?`<b style="color:${['','#3ecf96','#e8c14b','#e66767'][h.rate]}">${'★'.repeat(h.rate)}${'☆'.repeat(3-h.rate)}</b> <b>${['','Poor','Solid','Max Resolve'][h.rate]}</b>`:''}${h.note?`<div style="margin-top:${h.rate?'6px':'0'};color:var(--muted);font-size:13px;line-height:1.55">📝 ${h.note}</div>`:''}</div>` : ''}
+      ${h.rate || h.note ? `<div class="card" style="font-size:13px">${h.rate?`<b style="color:${RATE_COL[h.rate]}">${'★'.repeat(h.rate)}${'☆'.repeat(3-h.rate)}</b> <b>${RATE_LABEL[h.rate]}</b>`:''}${h.note?`<div style="margin-top:${h.rate?'6px':'0'};color:var(--muted);font-size:13px;line-height:1.55">📝 ${h.note}</div>`:''}</div>` : ''}
       ${h.watch?`<div class="card" style="display:flex;gap:14px;align-items:center;font-size:13px;font-weight:600"><span>Watch session data</span>${h.watch.kcal?`<span style="color:var(--burn-ink)">${ic('flame',12)} ${h.watch.kcal} kcal</span>`:''}${h.watch.avg?`<span style="color:var(--bad-ink)">${ic('heart',12)} avg ${h.watch.avg}</span>`:''}${h.watch.max?`<span style="color:var(--bad-ink)">peak ${h.watch.max}</span>`:''}${h.watch.dur?`<span style="color:var(--muted)">${h.watch.dur} min</span>`:''}</div>`:''}
       ${multi?`<div class="date-row" style="margin-bottom:10px">${hRaw.sessions.map((s,si)=>`<button class="f-chip ${si===Math.min(state.trainSessIdx||0, hRaw.sessions.length-1)?'sel':''}" data-sesspick="${si}" style="flex:1">${si+1}. ${s.name.split(' · ')[0]}${s.time?` · ${s.time}`:''}</button>`).join('')}</div>`:''}
       ${h.ex.map((e,xi)=>`
@@ -4797,9 +4954,32 @@ function renderTrain(){
     return;
   }
 
+  /* v214: sessions already recorded today fold into "Session 1", "Session 2" … above whatever comes next */
+  const doneToday = todayDoneHTML(), nextN = todaySessions().length + 1;
+  if(state.sessRecorded && !(state.cardio && state.cardio.on)){
+    el.innerHTML = dateBar + doneToday + `
+      <div class="section-label">Session ${nextN}</div>
+      <div class="card next-sess">
+        <h4>Training again today?</h4>
+        <p>Start session ${nextN} — a workout or some cardio. It is recorded on its own, and your earlier ${nextN > 2 ? 'sessions stay' : 'session stays'} above.</p>
+        <div class="ns-row">
+          <button class="opt-btn begin" id="ns-workout">${ic('dumbbell',14)} Choose a workout</button>
+          <button class="opt-btn" id="ns-cardio">${ic('activity',14)} Cardio</button>
+        </div>
+      </div>
+      <div style="height:56px"></div>`;
+    wireTodayDone(el);
+    wireDatePick(el);
+    el.querySelector('#ns-workout').onclick = ()=> openWorkoutPicker();
+    el.querySelector('#ns-cardio').onclick = ()=>{ switchTab('coach'); showFlow('cardio'); };
+    const rs0 = el.querySelector('#reopen-sess');
+    if(rs0) rs0.onclick = reopenSession;
+    return;
+  }
+
   /* no plan yet — but history stays one tap away */
   if(!state.planReady && !(state.cardio && state.cardio.on)){
-    el.innerHTML = dateBar + `
+    el.innerHTML = dateBar + doneToday + `
       <div class="card empty-state" style="margin-top:8px">
         ${emptySprite()}
         <h4>Your plan lives in the conversation</h4>
@@ -4807,6 +4987,7 @@ function renderTrain(){
         <div class="chip" style="display:inline-block;margin-top:16px" id="go-coach">Talk to your coach</div>
       </div>`;
     el.querySelector('#go-coach').onclick = ()=>switchTab('coach');
+    wireTodayDone(el);
     wireDatePick(el);
     return;
   }
@@ -4814,8 +4995,8 @@ function renderTrain(){
   /* live cardio session card */
   if(state.cardio && state.cardio.on){
     const c = state.cardio;
-    el.innerHTML = dateBar + `
-      <div class="section-label">Today · ${c.name} · live</div>
+    el.innerHTML = dateBar + doneToday + `
+      <div class="section-label">${nextN > 1 ? `Session ${nextN}` : 'Today'} · ${c.name} · live</div>
       <div class="card cardio-live" style="text-align:center">
         <span style="display:block;font-size:11px;font-weight:700;letter-spacing:.8px;color:var(--accent);margin-bottom:6px">LIVE${c.gps && c.gpsState==='live'?' · GPS':''}</span>
         <b style="font-size:16px">${c.name}</b>
@@ -4841,6 +5022,7 @@ function renderTrain(){
       renderTrain();
     };
     el.querySelector('#ct-end').onclick = endCardio;
+    wireTodayDone(el);
     el.querySelectorAll('[data-lvdn]').forEach(bb=> bb.onclick = ()=>{
       const c = state.cardio, k = bb.dataset.lvdn;
       const cc = c.cfg.find(x=>x.k===k);
@@ -4864,9 +5046,9 @@ function renderTrain(){
   const doneSets = state.exercises.reduce((a,e)=>a+e.done.filter(Boolean).length,0);
   const totSets = state.exercises.reduce((a,e)=>a+e.sets,0);
   const sessBurn = state.exercises.flatMap(ex=>ex.done.filter(Boolean).map(d=>d.cal||0)).reduce((a,b)=>a+b,0);
-  el.innerHTML = dateBar + `
+  el.innerHTML = dateBar + doneToday + `
     ${state.sess.run?`<div class="sess-mini" id="sess-mini"><span class="sm-time" id="sess-time-mini">${fmtSec(state.sess.sec)}</span><span>${doneSets}/${totSets} sets</span><span style="margin-left:auto;color:var(--burn-ink)">🔥 ~${sessBurn} kcal est.</span></div>`:''}
-    <div class="section-label">Today · ${state.sessionName}</div>
+    <div class="section-label">${nextN > 1 ? `Session ${nextN}` : 'Today'} · ${state.sessionName}</div>
     <div class="card" id="sess-card" style="padding:14px 16px">
       <div style="display:flex;justify-content:space-between;align-items:center">
         <div>
@@ -5054,8 +5236,7 @@ function renderTrain(){
     renderTrain();
     renderFuel();
     if(e.done.filter(Boolean).length < e.sets) startRest(e.restSec || (e.comp?120:60));   // custom, else 2 min compound / 75 s isolation
-    if(isPR && s===0){ celebratePR(e, e.target.w); }
-    else toast(`Set ${s+1}: ${load(e.target.w)} × ${top}${hr?` · ♥ ${hr}`:''} — tap the row to adjust`);
+    if(isPR && s===0){ celebratePR(e, e.target.w); }   /* v213: no per-set toast — the finished row already shows the set and is tappable */
     checkProgression(e);
   });
   const cvStep = (i, k, dir)=>{
@@ -5113,24 +5294,19 @@ function renderTrain(){
   /* v186: ending the session never depends on which cards exist — this button is always there */
   const esb = el.querySelector('#end-session-btn');
   if(esb) esb.onclick = ()=>{
-    state.exercises.forEach(e=>{ if(e.cardioSeg && !e.completed){ e.completed = true; e.done[0] = e.done[0] || {w:0, r:0, hr:0, cal:0}; } });
+    state.exercises.forEach(e=>{ if(e.cardioSeg && !e.completed){ e.completed = true; e.skipped = !e.done[0]; e.done[0] = e.done[0] || {w:0, r:0, hr:0, cal:0}; } });
     finishWorkoutSummary();
     renderTrain();
   };
   el.querySelectorAll('[data-skipseg]').forEach(b=> b.onclick = ()=>{
     const e = state.exercises[+b.dataset.skipseg];
-    e.completed = true; e.done[0] = {w:0, r:0, hr:0, cal:0};
+    e.completed = true; e.skipped = true; e.done[0] = {w:0, r:0, hr:0, cal:0};
     renderTrain();
     finishWorkoutSummary();
   });
   const rs = el.querySelector('#reopen-sess');
-  if(rs) rs.onclick = ()=>{
-    unrecordSession();
-    state.exercises.forEach(e=>{ e.completed = false; });   /* v119: cardio reopens too */
-    state.sessEdit = true;
-    renderTrain();
-    toast('✎ Session reopened — adjust or undo anything, then re-record');
-  };
+  if(rs) rs.onclick = reopenSession;
+  wireTodayDone(el);
   const rr = el.querySelector('#rerecord-sess');
   if(rr) rr.onclick = ()=>{
     state.exercises.forEach(e=>{ if(e.done.filter(Boolean).length >= e.sets) e.completed = true; });
