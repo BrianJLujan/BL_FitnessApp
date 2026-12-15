@@ -6,7 +6,7 @@
    · the shell is precached atomically; the coach art is precached best-effort so a
      fresh install works fully offline, but one failed image can never block the install
    · one versioned cache; old versions are swept on activate */
-const VERSION = 'navi-v215';
+const VERSION = 'navi-v216';
 const SHELL = ['./index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-180.png', './navi-icon.png'];
 /* precached at install: the logo, 10 dialogue portraits, 40 coach views.
    NOT precached: the animation strips (art/shake, art/cook — about 4 MB for all ten coaches). The page requests the
